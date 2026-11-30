@@ -34,9 +34,9 @@
       "initialStopPct": 1.018892361307533,
       "modeledInitialRisk": 28.64,
       "peakPrice": 2092.34565,
-      "currentPrice": 2091.3,
-      "lastObservedAt": "2026-11-30T05:55:36.679Z",
-      "lastPriceUpdate": "2026-11-30T05:55:36.679Z",
+      "currentPrice": 2090.5,
+      "lastObservedAt": "2026-11-30T06:00:35.731Z",
+      "lastPriceUpdate": "2026-11-30T06:00:35.731Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -16099,7 +16099,7 @@
   "lastSlots": {
     "research": 1796010000000,
     "scan": 1796018100000,
-    "risk": 1795754700000
+    "risk": 1796018400000
   },
   "dailyCache": {
     "GROWW": {
@@ -29102,7 +29102,7 @@
       }
     }
   ],
-  "updatedAt": "2026-11-30T05:55:38.480Z",
+  "updatedAt": "2026-11-30T06:00:37.642Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -29130,10 +29130,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-11-30T05:55:38.480Z",
-    "action": "scan",
-    "bought": "LUPIN",
-    "checked": [],
+    "at": "2026-11-30T06:00:37.642Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "LUPIN",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
