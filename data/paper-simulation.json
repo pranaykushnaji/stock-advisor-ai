@@ -34,9 +34,9 @@
       "initialStopPct": 1.018892361307533,
       "modeledInitialRisk": 28.64,
       "peakPrice": 2109.9,
-      "currentPrice": 2099,
-      "lastObservedAt": "2026-11-30T07:20:40.040Z",
-      "lastPriceUpdate": "2026-11-30T07:20:40.040Z",
+      "currentPrice": 2099.5,
+      "lastObservedAt": "2026-11-30T07:25:37.616Z",
+      "lastPriceUpdate": "2026-11-30T07:25:37.616Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -769,9 +769,9 @@
       "initialStopPct": 0.6059320366908483,
       "modeledInitialRisk": 6.18,
       "peakPrice": 646.272975,
-      "currentPrice": 645.85,
-      "lastObservedAt": "2026-11-30T07:20:39.775Z",
-      "lastPriceUpdate": "2026-11-30T07:20:39.775Z",
+      "currentPrice": 645.5,
+      "lastObservedAt": "2026-11-30T07:25:37.002Z",
+      "lastPriceUpdate": "2026-11-30T07:25:37.002Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -16835,7 +16835,7 @@
   "lastSlots": {
     "research": 1796010000000,
     "scan": 1796023200000,
-    "risk": 1796023200000
+    "risk": 1796023500000
   },
   "dailyCache": {
     "GROWW": {
@@ -29815,7 +29815,7 @@
       }
     }
   ],
-  "updatedAt": "2026-11-30T07:20:40.944Z",
+  "updatedAt": "2026-11-30T07:25:37.822Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -29843,12 +29843,16 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-11-30T07:20:40.944Z",
-    "action": "scan",
-    "bought": "TDPOWERSYS",
+    "at": "2026-11-30T07:25:37.822Z",
+    "action": "risk",
+    "bought": null,
     "checked": [
       {
         "ticker": "LUPIN",
+        "status": "hold"
+      },
+      {
+        "ticker": "TDPOWERSYS",
         "status": "hold"
       }
     ],
