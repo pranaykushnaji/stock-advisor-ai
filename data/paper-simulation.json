@@ -34,9 +34,9 @@
       "initialStopPct": 1.018892361307533,
       "modeledInitialRisk": 28.64,
       "peakPrice": 2163.8,
-      "currentPrice": 2159.7,
-      "lastObservedAt": "2026-12-01T09:05:39.175Z",
-      "lastPriceUpdate": "2026-12-01T09:05:39.175Z",
+      "currentPrice": 2163.4,
+      "lastObservedAt": "2026-12-01T09:10:36.534Z",
+      "lastPriceUpdate": "2026-12-01T09:10:36.534Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -769,10 +769,10 @@
       "initialStopPrice": 642.357,
       "initialStopPct": 0.6059320366908483,
       "modeledInitialRisk": 6.18,
-      "peakPrice": 672.8,
-      "currentPrice": 672.8,
-      "lastObservedAt": "2026-12-01T09:05:39.076Z",
-      "lastPriceUpdate": "2026-12-01T09:05:39.076Z",
+      "peakPrice": 673.05,
+      "currentPrice": 673.05,
+      "lastObservedAt": "2026-12-01T09:10:35.860Z",
+      "lastPriceUpdate": "2026-12-01T09:10:35.860Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -1475,7 +1475,7 @@
       "quoteTimestamp": "2026-11-30T07:20:39.775Z",
       "paperTrading": true,
       "expectedEdge": null,
-      "trailingStopPrice": 666.9260374999999
+      "trailingStopPrice": 667.1760374999999
     },
     {
       "id": "2026-12-01|AZAD|paper-one-share-v2",
@@ -1506,9 +1506,9 @@
       "initialStopPct": 0.5436955880733563,
       "modeledInitialRisk": 22.9,
       "peakPrice": 2562.38055,
-      "currentPrice": 2561.8,
-      "lastObservedAt": "2026-12-01T09:05:37.711Z",
-      "lastPriceUpdate": "2026-12-01T09:05:37.711Z",
+      "currentPrice": 2558.1,
+      "lastObservedAt": "2026-12-01T09:10:35.004Z",
+      "lastPriceUpdate": "2026-12-01T09:10:35.004Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -17577,7 +17577,7 @@
   "lastSlots": {
     "research": 1796096400000,
     "scan": 1796115900000,
-    "risk": 1796115900000
+    "risk": 1796116200000
   },
   "dailyCache": {
     "GROWW": {
@@ -30531,7 +30531,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-01T09:05:42.158Z",
+  "updatedAt": "2026-12-01T09:10:37.776Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -30559,9 +30559,9 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-01T09:05:42.158Z",
-    "action": "scan",
-    "bought": "AZAD",
+    "at": "2026-12-01T09:10:37.776Z",
+    "action": "risk",
+    "bought": null,
     "checked": [
       {
         "ticker": "LUPIN",
@@ -30569,6 +30569,10 @@
       },
       {
         "ticker": "TDPOWERSYS",
+        "status": "hold"
+      },
+      {
+        "ticker": "AZAD",
         "status": "hold"
       }
     ],
