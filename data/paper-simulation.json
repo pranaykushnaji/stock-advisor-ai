@@ -33,10 +33,10 @@
       "initialStopPrice": 2071.0269,
       "initialStopPct": 1.018892361307533,
       "modeledInitialRisk": 28.64,
-      "peakPrice": 2125.6,
-      "currentPrice": 2106.9,
-      "lastObservedAt": "2026-11-30T09:44:58.345Z",
-      "lastPriceUpdate": "2026-11-30T09:44:58.345Z",
+      "peakPrice": 2126.4,
+      "currentPrice": 2126.4,
+      "lastObservedAt": "2026-12-01T03:45:34.489Z",
+      "lastPriceUpdate": "2026-12-01T03:45:34.489Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -739,7 +739,7 @@
       "quoteTimestamp": "2026-11-30T05:55:36.679Z",
       "paperTrading": true,
       "expectedEdge": null,
-      "trailingStopPrice": 2104.2812499999995
+      "trailingStopPrice": 2105.0812499999997
     },
     {
       "id": "2026-11-30|TDPOWERSYS|paper-one-share-v2",
@@ -769,10 +769,10 @@
       "initialStopPrice": 642.357,
       "initialStopPct": 0.6059320366908483,
       "modeledInitialRisk": 6.18,
-      "peakPrice": 652.8,
-      "currentPrice": 649.2,
-      "lastObservedAt": "2026-11-30T09:55:41.081Z",
-      "lastPriceUpdate": "2026-11-30T09:55:41.081Z",
+      "peakPrice": 653.55,
+      "currentPrice": 653.55,
+      "lastObservedAt": "2026-12-01T03:45:33.677Z",
+      "lastPriceUpdate": "2026-12-01T03:45:33.677Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -16831,12 +16831,18 @@
         "TDPOWERSYS"
       ],
       "exits": []
+    },
+    "2026-12-01": {
+      "contribution": 0,
+      "invested": 0,
+      "buys": [],
+      "exits": []
     }
   },
   "lastSlots": {
     "research": 1796096400000,
     "scan": 1796032500000,
-    "risk": 1796032500000
+    "risk": 1796096700000
   },
   "dailyCache": {
     "GROWW": {
@@ -24144,7 +24150,7 @@
     }
   },
   "suggestions": [],
-  "updatedAt": "2026-12-01T03:40:37.253Z",
+  "updatedAt": "2026-12-01T03:45:37.526Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -24172,10 +24178,21 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-01T03:40:37.253Z",
-    "action": "research",
+    "at": "2026-12-01T03:45:37.526Z",
+    "action": "risk",
     "bought": null,
-    "checked": []
+    "checked": [
+      {
+        "ticker": "LUPIN",
+        "status": "hold"
+      },
+      {
+        "ticker": "TDPOWERSYS",
+        "status": "hold"
+      }
+    ],
+    "entryPause": null,
+    "researchStatus": "loaded"
   },
   "discovery": {
     "at": "2026-11-30T09:55:41.458Z",
