@@ -34,9 +34,9 @@
       "initialStopPct": 1.018892361307533,
       "modeledInitialRisk": 28.64,
       "peakPrice": 2163.8,
-      "currentPrice": 2162,
-      "lastObservedAt": "2026-12-01T09:44:59.407Z",
-      "lastPriceUpdate": "2026-12-01T09:44:59.407Z",
+      "currentPrice": 2151,
+      "lastObservedAt": "2026-12-02T03:45:34.307Z",
+      "lastPriceUpdate": "2026-12-02T03:45:34.307Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -770,9 +770,9 @@
       "initialStopPct": 0.6059320366908483,
       "modeledInitialRisk": 6.18,
       "peakPrice": 679.25,
-      "currentPrice": 678.3,
-      "lastObservedAt": "2026-12-01T09:55:40.418Z",
-      "lastPriceUpdate": "2026-12-01T09:55:40.418Z",
+      "currentPrice": 678,
+      "lastObservedAt": "2026-12-02T03:45:37.033Z",
+      "lastPriceUpdate": "2026-12-02T03:45:37.033Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -1505,10 +1505,10 @@
       "initialStopPrice": 2548.449,
       "initialStopPct": 0.5436955880733563,
       "modeledInitialRisk": 22.9,
-      "peakPrice": 2569.7,
-      "currentPrice": 2560.1,
-      "lastObservedAt": "2026-12-01T09:55:40.898Z",
-      "lastPriceUpdate": "2026-12-01T09:55:40.898Z",
+      "peakPrice": 2574,
+      "currentPrice": 2574,
+      "lastObservedAt": "2026-12-02T03:45:36.889Z",
+      "lastPriceUpdate": "2026-12-02T03:45:36.889Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -17572,12 +17572,18 @@
         "AZAD"
       ],
       "exits": []
+    },
+    "2026-12-02": {
+      "contribution": 0,
+      "invested": 0,
+      "buys": [],
+      "exits": []
     }
   },
   "lastSlots": {
     "research": 1796182800000,
     "scan": 1796118900000,
-    "risk": 1796118900000
+    "risk": 1796183100000
   },
   "dailyCache": {
     "GROWW": {
@@ -24897,7 +24903,7 @@
     }
   },
   "suggestions": [],
-  "updatedAt": "2026-12-02T03:40:37.274Z",
+  "updatedAt": "2026-12-02T03:45:37.794Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -24925,10 +24931,25 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-02T03:40:37.274Z",
-    "action": "research",
+    "at": "2026-12-02T03:45:37.794Z",
+    "action": "risk",
     "bought": null,
-    "checked": []
+    "checked": [
+      {
+        "ticker": "LUPIN",
+        "status": "hold"
+      },
+      {
+        "ticker": "TDPOWERSYS",
+        "status": "hold"
+      },
+      {
+        "ticker": "AZAD",
+        "status": "hold"
+      }
+    ],
+    "entryPause": null,
+    "researchStatus": "loaded"
   },
   "discovery": {
     "at": "2026-12-01T09:55:40.947Z",
