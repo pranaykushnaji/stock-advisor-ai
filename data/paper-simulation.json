@@ -34,9 +34,9 @@
       "initialStopPct": 0.5970500490975472,
       "modeledInitialRisk": 20.1,
       "peakPrice": 2122.56075,
-      "currentPrice": 2121,
-      "lastObservedAt": "2026-12-04T08:10:38.133Z",
-      "lastPriceUpdate": "2026-12-04T08:10:38.133Z",
+      "currentPrice": 2120.5,
+      "lastObservedAt": "2026-12-04T08:15:36.475Z",
+      "lastPriceUpdate": "2026-12-04T08:15:36.475Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -18403,7 +18403,7 @@
   "lastSlots": {
     "research": 1796355600000,
     "scan": 1796371800000,
-    "risk": 1796184600000
+    "risk": 1796372100000
   },
   "dailyCache": {
     "GROWW": {
@@ -31420,7 +31420,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-04T08:10:38.405Z",
+  "updatedAt": "2026-12-04T08:15:37.404Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -31448,10 +31448,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-04T08:10:38.405Z",
-    "action": "scan",
-    "bought": "COFORGE",
-    "checked": [],
+    "at": "2026-12-04T08:15:37.404Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "COFORGE",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
