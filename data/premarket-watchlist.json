@@ -1,11 +1,45 @@
 {
-  "date": "2026-12-07",
-  "builtAt": "2026-12-07T02:35:44.392Z",
+  "date": "2026-12-08",
+  "builtAt": "2026-12-08T02:35:48.327Z",
   "marketContext": {
-    "tone": "neutral",
-    "summary": "Deterministic NSE breadth fallback: 38% advancers, average move -0.25%.",
+    "tone": "bullish",
+    "summary": "Deterministic NSE breadth fallback: 66% advancers, average move +0.75%.",
     "sectorsInFocus": [],
     "source": "nse-snapshot-fallback"
   },
-  "watch": []
+  "watch": [
+    {
+      "ticker": "GRASIM",
+      "source": "overnight-filing",
+      "catalyst": {
+        "points": 26,
+        "hasCatalyst": true,
+        "negative": false,
+        "type": "acquisition",
+        "confidence": 95,
+        "impact": 8,
+        "stars": 4,
+        "freshness": 0.94,
+        "decay": 0.94,
+        "impactClass": "high+",
+        "influenceDays": 12,
+        "ageDays": 0.54,
+        "evidenceVersion": 2,
+        "eventPublishedAt": 1796650530000,
+        "hasFiling": true,
+        "evidence": [
+          {
+            "articleId": 1,
+            "title": "[OFFICIAL NSE FILING] Acquisition",
+            "url": null,
+            "publisher": "nse-filing"
+          }
+        ],
+        "verification": "VERIFIED",
+        "sources": 1,
+        "summary": "GRASIM announces acquisition in official NSE filing."
+      },
+      "prevClose": 3075
+    }
+  ]
 }
