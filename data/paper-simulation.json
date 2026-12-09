@@ -33,10 +33,10 @@
       "initialStopPrice": 1479.8187,
       "initialStopPct": 1.104629552033276,
       "modeledInitialRisk": 21.77,
-      "peakPrice": 1527,
-      "currentPrice": 1527,
-      "lastObservedAt": "2026-12-09T03:45:39.374Z",
-      "lastPriceUpdate": "2026-12-09T03:45:39.374Z",
+      "peakPrice": 1541,
+      "currentPrice": 1541,
+      "lastObservedAt": "2026-12-09T03:50:35.625Z",
+      "lastPriceUpdate": "2026-12-09T03:50:35.625Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -739,7 +739,8 @@
       "executionRuleVersion": "five-minute-three-setups-v1",
       "quoteTimestamp": "2026-12-08T04:30:38.483Z",
       "paperTrading": true,
-      "expectedEdge": null
+      "expectedEdge": null,
+      "trailingStopPrice": 1516.2063500000004
     }
   ],
   "trades": [
@@ -19949,7 +19950,7 @@
   "lastSlots": {
     "research": 1796787600000,
     "scan": 1796787900000,
-    "risk": 1796787900000
+    "risk": 1796788200000
   },
   "dailyCache": {
     "GROWW": {
@@ -33276,7 +33277,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-09T03:45:43.677Z",
+  "updatedAt": "2026-12-09T03:50:37.474Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -33304,8 +33305,8 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-09T03:45:43.677Z",
-    "action": "scan",
+    "at": "2026-12-09T03:50:37.474Z",
+    "action": "risk",
     "bought": null,
     "checked": [
       {
