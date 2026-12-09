@@ -33,10 +33,10 @@
       "initialStopPrice": 180.80901,
       "initialStopPct": 0.8348053804528854,
       "modeledInitialRisk": 2.16,
-      "peakPrice": 182.33112,
-      "currentPrice": 182.24,
-      "lastObservedAt": "2026-12-09T05:50:37.124Z",
-      "lastPriceUpdate": "2026-12-09T05:50:37.124Z",
+      "peakPrice": 182.84,
+      "currentPrice": 182.84,
+      "lastObservedAt": "2026-12-09T05:55:35.931Z",
+      "lastPriceUpdate": "2026-12-09T05:55:35.931Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -20712,7 +20712,7 @@
   "lastSlots": {
     "research": 1796787600000,
     "scan": 1796795400000,
-    "risk": 1796791800000
+    "risk": 1796795700000
   },
   "dailyCache": {
     "GROWW": {
@@ -33755,7 +33755,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-09T05:50:38.869Z",
+  "updatedAt": "2026-12-09T05:55:37.685Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -33783,10 +33783,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-09T05:50:38.869Z",
-    "action": "scan",
-    "bought": "BANKINDIA",
-    "checked": [],
+    "at": "2026-12-09T05:55:37.685Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "BANKINDIA",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
