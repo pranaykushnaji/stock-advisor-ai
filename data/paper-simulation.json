@@ -34,9 +34,9 @@
       "initialStopPct": 0.8348053804528854,
       "modeledInitialRisk": 2.16,
       "peakPrice": 182.84,
-      "currentPrice": 182.36,
-      "lastObservedAt": "2026-12-09T06:10:36.211Z",
-      "lastPriceUpdate": "2026-12-09T06:10:36.211Z",
+      "currentPrice": 182.13,
+      "lastObservedAt": "2026-12-09T06:15:30.034Z",
+      "lastPriceUpdate": "2026-12-09T06:15:30.034Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -769,9 +769,9 @@
       "initialStopPct": 0.7852046618650244,
       "modeledInitialRisk": 3.57,
       "peakPrice": 314.507175,
-      "currentPrice": 314.35,
-      "lastObservedAt": "2026-12-09T06:10:39.922Z",
-      "lastPriceUpdate": "2026-12-09T06:10:39.922Z",
+      "currentPrice": 314.4,
+      "lastObservedAt": "2026-12-09T06:15:36.459Z",
+      "lastPriceUpdate": "2026-12-09T06:15:36.459Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -21450,7 +21450,7 @@
   "lastSlots": {
     "research": 1796787600000,
     "scan": 1796796600000,
-    "risk": 1796796600000
+    "risk": 1796796900000
   },
   "dailyCache": {
     "GROWW": {
@@ -34464,7 +34464,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-09T06:10:40.989Z",
+  "updatedAt": "2026-12-09T06:15:37.577Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -34492,12 +34492,16 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-09T06:10:40.989Z",
-    "action": "scan",
-    "bought": "ENGINERSIN",
+    "at": "2026-12-09T06:15:37.577Z",
+    "action": "risk",
+    "bought": null,
     "checked": [
       {
         "ticker": "BANKINDIA",
+        "status": "hold"
+      },
+      {
+        "ticker": "ENGINERSIN",
         "status": "hold"
       }
     ],
