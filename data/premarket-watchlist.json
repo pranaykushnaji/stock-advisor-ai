@@ -1,45 +1,45 @@
 {
-  "date": "2026-12-09",
-  "builtAt": "2026-12-09T02:35:48.025Z",
+  "date": "2026-12-10",
+  "builtAt": "2026-12-10T02:35:49.119Z",
   "marketContext": {
-    "tone": "bullish",
-    "summary": "Deterministic NSE breadth fallback: 63% advancers, average move +0.62%.",
+    "tone": "neutral",
+    "summary": "Deterministic NSE breadth fallback: 42% advancers, average move -0.01%.",
     "sectorsInFocus": [],
     "source": "nse-snapshot-fallback"
   },
   "watch": [
     {
-      "ticker": "BRITANNIA",
+      "ticker": "COALINDIA",
       "source": "overnight-filing",
       "catalyst": {
-        "points": 26,
+        "points": 38,
         "hasCatalyst": true,
         "negative": false,
-        "type": "acquisition",
-        "confidence": 95,
-        "impact": 8,
-        "stars": 4,
-        "freshness": 0.944,
-        "decay": 0.944,
-        "impactClass": "high+",
-        "influenceDays": 12,
-        "ageDays": 0.5,
+        "type": "large contract",
+        "confidence": 90,
+        "impact": 7,
+        "stars": 5,
+        "freshness": 0.949,
+        "decay": 0.949,
+        "impactClass": "very-high+",
+        "influenceDays": 13,
+        "ageDays": 0.49,
         "evidenceVersion": 2,
-        "eventPublishedAt": 1796740788000,
+        "eventPublishedAt": 1796827734000,
         "hasFiling": true,
         "evidence": [
           {
             "articleId": 1,
-            "title": "[OFFICIAL NSE FILING] Acquisition",
+            "title": "[OFFICIAL NSE FILING] Bagging/Receiving of orders/contracts",
             "url": null,
             "publisher": "nse-filing"
           }
         ],
         "verification": "VERIFIED",
         "sources": 1,
-        "summary": "Official filing announces strategic acquisition, expanding market presence."
+        "summary": "Official filing reports receipt of new orders/contracts, indicating revenue boost."
       },
-      "prevClose": 4904.2
+      "prevClose": 389.2
     }
   ]
 }
