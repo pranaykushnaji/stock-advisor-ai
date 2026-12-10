@@ -34,9 +34,9 @@
       "initialStopPct": 0.5954530257959112,
       "modeledInitialRisk": 1.82,
       "peakPrice": 192.83637,
-      "currentPrice": 192.7,
-      "lastObservedAt": "2026-12-10T09:15:38.499Z",
-      "lastPriceUpdate": "2026-12-10T09:15:38.499Z",
+      "currentPrice": 192.25,
+      "lastObservedAt": "2026-12-10T09:20:37.247Z",
+      "lastPriceUpdate": "2026-12-10T09:20:37.247Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -23750,7 +23750,7 @@
   "lastSlots": {
     "research": 1796874000000,
     "scan": 1796894100000,
-    "risk": 1796879100000
+    "risk": 1796894400000
   },
   "dailyCache": {
     "GROWW": {
@@ -36796,7 +36796,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-10T09:15:38.949Z",
+  "updatedAt": "2026-12-10T09:20:37.653Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -36824,10 +36824,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-10T09:15:38.949Z",
-    "action": "scan",
-    "bought": "SWIGGY",
-    "checked": [],
+    "at": "2026-12-10T09:20:37.653Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "SWIGGY",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
