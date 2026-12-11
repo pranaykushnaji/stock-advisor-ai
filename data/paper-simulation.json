@@ -34,9 +34,9 @@
       "initialStopPct": 1.201098991788474,
       "modeledInitialRisk": 67.66,
       "peakPrice": 4362.179999999999,
-      "currentPrice": 4359.3,
-      "lastObservedAt": "2026-12-11T04:30:27.675Z",
-      "lastPriceUpdate": "2026-12-11T04:30:27.675Z",
+      "currentPrice": 4358.6,
+      "lastObservedAt": "2026-12-11T04:35:33.607Z",
+      "lastPriceUpdate": "2026-12-11T04:35:33.607Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -24517,7 +24517,7 @@
   "lastSlots": {
     "research": 1796960400000,
     "scan": 1796963400000,
-    "risk": 1796961000000
+    "risk": 1796963700000
   },
   "dailyCache": {
     "GROWW": {
@@ -37639,7 +37639,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-11T04:30:38.742Z",
+  "updatedAt": "2026-12-11T04:35:37.382Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -37667,10 +37667,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-11T04:30:38.742Z",
-    "action": "scan",
-    "bought": "SHRIPISTON",
-    "checked": [],
+    "at": "2026-12-11T04:35:37.382Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "SHRIPISTON",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
