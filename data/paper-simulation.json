@@ -33,10 +33,10 @@
       "initialStopPrice": 1814.5836000000002,
       "initialStopPct": 0.8919802393884901,
       "modeledInitialRisk": 22.74,
-      "peakPrice": 1830.915,
-      "currentPrice": 1830,
-      "lastObservedAt": "2026-12-14T07:00:33.000Z",
-      "lastPriceUpdate": "2026-12-14T07:00:33.000Z",
+      "peakPrice": 1843.4,
+      "currentPrice": 1843.4,
+      "lastObservedAt": "2026-12-14T07:05:36.000Z",
+      "lastPriceUpdate": "2026-12-14T07:05:36.000Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -25277,7 +25277,7 @@
   "lastSlots": {
     "research": 1797219600000,
     "scan": 1797231600000,
-    "risk": 1796968200000
+    "risk": 1797231900000
   },
   "dailyCache": {
     "GROWW": {
@@ -38368,7 +38368,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-14T07:00:39.404Z",
+  "updatedAt": "2026-12-14T07:05:37.507Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -38396,10 +38396,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-14T07:00:39.404Z",
-    "action": "scan",
-    "bought": "TATACOMM",
-    "checked": [],
+    "at": "2026-12-14T07:05:37.507Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "TATACOMM",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
