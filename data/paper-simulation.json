@@ -34,9 +34,9 @@
       "initialStopPct": 0.6446668777814524,
       "modeledInitialRisk": 24.9,
       "peakPrice": 2528.6,
-      "currentPrice": 2521,
-      "lastObservedAt": "2026-12-15T06:10:40.041Z",
-      "lastPriceUpdate": "2026-12-15T06:10:40.041Z",
+      "currentPrice": 2510.4,
+      "lastObservedAt": "2026-12-15T06:15:37.601Z",
+      "lastPriceUpdate": "2026-12-15T06:15:37.601Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -769,10 +769,10 @@
       "initialStopPrice": 845.9531999999999,
       "initialStopPct": 0.5492313828971196,
       "modeledInitialRisk": 7.65,
-      "peakPrice": 850.6251,
-      "currentPrice": 850.1,
-      "lastObservedAt": "2026-12-15T06:10:40.160Z",
-      "lastPriceUpdate": "2026-12-15T06:10:40.160Z",
+      "peakPrice": 851.9,
+      "currentPrice": 851.9,
+      "lastObservedAt": "2026-12-15T06:15:36.043Z",
+      "lastPriceUpdate": "2026-12-15T06:15:36.043Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -26784,7 +26784,7 @@
   "lastSlots": {
     "research": 1797306000000,
     "scan": 1797315000000,
-    "risk": 1797315000000
+    "risk": 1797315300000
   },
   "dailyCache": {
     "GROWW": {
@@ -39875,7 +39875,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-15T06:10:41.625Z",
+  "updatedAt": "2026-12-15T06:15:37.827Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -39903,12 +39903,16 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-15T06:10:41.625Z",
-    "action": "scan",
-    "bought": "ASTERDM",
+    "at": "2026-12-15T06:15:37.827Z",
+    "action": "risk",
+    "bought": null,
     "checked": [
       {
         "ticker": "MPHASIS",
+        "status": "hold"
+      },
+      {
+        "ticker": "ASTERDM",
         "status": "hold"
       }
     ],
