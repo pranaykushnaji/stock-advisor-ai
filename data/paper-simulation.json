@@ -34,9 +34,9 @@
       "initialStopPct": 0.6446668777814524,
       "modeledInitialRisk": 24.9,
       "peakPrice": 2503.8513,
-      "currentPrice": 2502,
-      "lastObservedAt": "2026-12-15T05:25:38.138Z",
-      "lastPriceUpdate": "2026-12-15T05:25:38.138Z",
+      "currentPrice": 2496.9,
+      "lastObservedAt": "2026-12-15T05:30:34.868Z",
+      "lastPriceUpdate": "2026-12-15T05:30:34.868Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -26047,7 +26047,7 @@
   "lastSlots": {
     "research": 1797306000000,
     "scan": 1797312300000,
-    "risk": 1797242100000
+    "risk": 1797312600000
   },
   "dailyCache": {
     "GROWW": {
@@ -39084,7 +39084,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-15T05:25:39.136Z",
+  "updatedAt": "2026-12-15T05:30:37.688Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -39112,10 +39112,15 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-15T05:25:39.136Z",
-    "action": "scan",
-    "bought": "MPHASIS",
-    "checked": [],
+    "at": "2026-12-15T05:30:37.688Z",
+    "action": "risk",
+    "bought": null,
+    "checked": [
+      {
+        "ticker": "MPHASIS",
+        "status": "hold"
+      }
+    ],
     "entryPause": null,
     "researchStatus": "loaded"
   },
