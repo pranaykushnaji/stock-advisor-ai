@@ -34,9 +34,9 @@
       "initialStopPct": 0.5492313828971196,
       "modeledInitialRisk": 7.65,
       "peakPrice": 872.55,
-      "currentPrice": 870.05,
-      "lastObservedAt": "2026-12-16T05:15:37.065Z",
-      "lastPriceUpdate": "2026-12-16T05:15:37.065Z",
+      "currentPrice": 870,
+      "lastObservedAt": "2026-12-16T05:20:35.007Z",
+      "lastPriceUpdate": "2026-12-16T05:20:35.007Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -771,9 +771,9 @@
       "initialStopPct": 1.193113735381357,
       "modeledInitialRisk": 21.87,
       "peakPrice": 1417.3083,
-      "currentPrice": 1416.6,
-      "lastObservedAt": "2026-12-16T05:15:35.901Z",
-      "lastPriceUpdate": "2026-12-16T05:15:35.901Z",
+      "currentPrice": 1413.3,
+      "lastObservedAt": "2026-12-16T05:20:21.275Z",
+      "lastPriceUpdate": "2026-12-16T05:20:21.275Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -28314,7 +28314,7 @@
   "lastSlots": {
     "research": 1797392400000,
     "scan": 1797398100000,
-    "risk": 1797398100000
+    "risk": 1797398400000
   },
   "dailyCache": {
     "GROWW": {
@@ -41342,7 +41342,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-16T05:15:40.778Z",
+  "updatedAt": "2026-12-16T05:20:37.535Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -41370,12 +41370,16 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-16T05:15:40.778Z",
-    "action": "scan",
-    "bought": "MFSL",
+    "at": "2026-12-16T05:20:37.535Z",
+    "action": "risk",
+    "bought": null,
     "checked": [
       {
         "ticker": "ASTERDM",
+        "status": "hold"
+      },
+      {
+        "ticker": "MFSL",
         "status": "hold"
       }
     ],
