@@ -33,10 +33,10 @@
       "initialStopPrice": 1400.3981999999999,
       "initialStopPct": 1.193113735381357,
       "modeledInitialRisk": 21.87,
-      "peakPrice": 1441.9,
-      "currentPrice": 1441.9,
-      "lastObservedAt": "2026-12-16T07:50:40.004Z",
-      "lastPriceUpdate": "2026-12-16T07:50:40.004Z",
+      "peakPrice": 1442.8,
+      "currentPrice": 1442.8,
+      "lastObservedAt": "2026-12-16T07:55:30.245Z",
+      "lastPriceUpdate": "2026-12-16T07:55:30.245Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -737,7 +737,8 @@
       "executionRuleVersion": "five-minute-three-setups-v1",
       "quoteTimestamp": "2026-12-16T05:15:35.901Z",
       "paperTrading": true,
-      "expectedEdge": null
+      "expectedEdge": null,
+      "trailingStopPrice": 1425.8899
     },
     {
       "id": "2026-12-16|BHEL|paper-one-share-v2",
@@ -768,9 +769,9 @@
       "initialStopPct": 1.0932841980764163,
       "modeledInitialRisk": 6.42,
       "peakPrice": 444.772275,
-      "currentPrice": 443.85,
-      "lastObservedAt": "2026-12-16T07:50:42.358Z",
-      "lastPriceUpdate": "2026-12-16T07:50:42.358Z",
+      "currentPrice": 443.45,
+      "lastObservedAt": "2026-12-16T07:55:35.399Z",
+      "lastPriceUpdate": "2026-12-16T07:55:35.399Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -29073,7 +29074,7 @@
   "lastSlots": {
     "research": 1797392400000,
     "scan": 1797407400000,
-    "risk": 1797407400000
+    "risk": 1797407700000
   },
   "dailyCache": {
     "GROWW": {
@@ -42093,7 +42094,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-16T07:50:43.921Z",
+  "updatedAt": "2026-12-16T07:55:37.588Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -42121,8 +42122,8 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-16T07:50:43.921Z",
-    "action": "scan",
+    "at": "2026-12-16T07:55:37.588Z",
+    "action": "risk",
     "bought": null,
     "checked": [
       {
