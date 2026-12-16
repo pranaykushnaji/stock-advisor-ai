@@ -34,9 +34,9 @@
       "initialStopPct": 0.6446668777814524,
       "modeledInitialRisk": 24.9,
       "peakPrice": 2528.6,
-      "currentPrice": 2515.6,
-      "lastObservedAt": "2026-12-15T09:55:39.000Z",
-      "lastPriceUpdate": "2026-12-15T09:55:39.000Z",
+      "currentPrice": 2498.9,
+      "lastObservedAt": "2026-12-16T03:45:36.531Z",
+      "lastPriceUpdate": "2026-12-16T03:45:36.531Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -770,9 +770,9 @@
       "initialStopPct": 0.5492313828971196,
       "modeledInitialRisk": 7.65,
       "peakPrice": 859.15,
-      "currentPrice": 855.85,
-      "lastObservedAt": "2026-12-15T09:55:32.000Z",
-      "lastPriceUpdate": "2026-12-15T09:55:32.000Z",
+      "currentPrice": 856.85,
+      "lastObservedAt": "2026-12-16T03:45:32.550Z",
+      "lastPriceUpdate": "2026-12-16T03:45:32.550Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -27541,12 +27541,18 @@
       "exits": [
         "ABREL"
       ]
+    },
+    "2026-12-16": {
+      "contribution": 0,
+      "invested": 0,
+      "buys": [],
+      "exits": []
     }
   },
   "lastSlots": {
     "research": 1797392400000,
     "scan": 1797328500000,
-    "risk": 1797328500000
+    "risk": 1797392700000
   },
   "dailyCache": {
     "GROWW": {
@@ -34885,7 +34891,7 @@
     }
   },
   "suggestions": [],
-  "updatedAt": "2026-12-16T03:40:37.597Z",
+  "updatedAt": "2026-12-16T03:45:37.578Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -34913,10 +34919,21 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-16T03:40:37.597Z",
-    "action": "research",
+    "at": "2026-12-16T03:45:37.578Z",
+    "action": "risk",
     "bought": null,
-    "checked": []
+    "checked": [
+      {
+        "ticker": "MPHASIS",
+        "status": "hold"
+      },
+      {
+        "ticker": "ASTERDM",
+        "status": "hold"
+      }
+    ],
+    "entryPause": null,
+    "researchStatus": "loaded"
   },
   "discovery": {
     "at": "2026-12-15T09:55:40.728Z",
