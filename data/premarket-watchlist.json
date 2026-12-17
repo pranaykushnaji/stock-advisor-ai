@@ -1,31 +1,31 @@
 {
-  "date": "2026-12-16",
-  "builtAt": "2026-12-16T02:35:47.257Z",
+  "date": "2026-12-17",
+  "builtAt": "2026-12-17T02:35:48.782Z",
   "marketContext": {
-    "tone": "neutral",
-    "summary": "Deterministic NSE breadth fallback: 51% advancers, average move -0.01%.",
+    "tone": "weak",
+    "summary": "Deterministic NSE breadth fallback: 25% advancers, average move -0.83%.",
     "sectorsInFocus": [],
     "source": "nse-snapshot-fallback"
   },
   "watch": [
     {
-      "ticker": "POWERGRID",
+      "ticker": "APARINDS",
       "source": "overnight-filing",
       "catalyst": {
         "points": 26,
         "hasCatalyst": true,
         "negative": false,
         "type": "acquisition",
-        "confidence": 90,
-        "impact": 7,
+        "confidence": 95,
+        "impact": 8,
         "stars": 4,
-        "freshness": 0.95,
-        "decay": 0.95,
+        "freshness": 0.946,
+        "decay": 0.946,
         "impactClass": "high+",
         "influenceDays": 12,
-        "ageDays": 0.44,
+        "ageDays": 0.48,
         "evidenceVersion": 2,
-        "eventPublishedAt": 1797350149000,
+        "eventPublishedAt": 1797433565000,
         "hasFiling": true,
         "evidence": [
           {
@@ -37,9 +37,42 @@
         ],
         "verification": "VERIFIED",
         "sources": 1,
-        "summary": "Powergrid announces acquisition in official filing"
+        "summary": "Official filing confirms APARINDS is acquiring another entity."
       },
-      "prevClose": 263.5
+      "prevClose": 14669
+    },
+    {
+      "ticker": "GRASIM",
+      "source": "overnight-filing",
+      "catalyst": {
+        "points": 26,
+        "hasCatalyst": true,
+        "negative": false,
+        "type": "acquisition",
+        "confidence": 92,
+        "impact": 8,
+        "stars": 4,
+        "freshness": 0.944,
+        "decay": 0.944,
+        "impactClass": "high+",
+        "influenceDays": 12,
+        "ageDays": 0.5,
+        "evidenceVersion": 2,
+        "eventPublishedAt": 1797431381000,
+        "hasFiling": true,
+        "evidence": [
+          {
+            "articleId": 1,
+            "title": "[OFFICIAL NSE FILING] Acquisition",
+            "url": null,
+            "publisher": "nse-filing"
+          }
+        ],
+        "verification": "VERIFIED",
+        "sources": 1,
+        "summary": "GRASIM files official acquisition, expanding its business footprint."
+      },
+      "prevClose": 3137.1
     }
   ]
 }
