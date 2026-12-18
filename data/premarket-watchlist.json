@@ -1,31 +1,31 @@
 {
-  "date": "2026-12-17",
-  "builtAt": "2026-12-17T02:35:48.782Z",
+  "date": "2026-12-18",
+  "builtAt": "2026-12-18T02:35:48.109Z",
   "marketContext": {
-    "tone": "weak",
-    "summary": "Deterministic NSE breadth fallback: 25% advancers, average move -0.83%.",
+    "tone": "neutral",
+    "summary": "Deterministic NSE breadth fallback: 53% advancers, average move +0.27%.",
     "sectorsInFocus": [],
     "source": "nse-snapshot-fallback"
   },
   "watch": [
     {
-      "ticker": "APARINDS",
+      "ticker": "JIOFIN",
       "source": "overnight-filing",
       "catalyst": {
-        "points": 26,
+        "points": 25,
         "hasCatalyst": true,
         "negative": false,
         "type": "acquisition",
-        "confidence": 95,
-        "impact": 8,
+        "confidence": 90,
+        "impact": 7,
         "stars": 4,
-        "freshness": 0.946,
-        "decay": 0.946,
+        "freshness": 0.936,
+        "decay": 0.936,
         "impactClass": "high+",
         "influenceDays": 12,
-        "ageDays": 0.48,
+        "ageDays": 0.57,
         "evidenceVersion": 2,
-        "eventPublishedAt": 1797433565000,
+        "eventPublishedAt": 1797512273000,
         "hasFiling": true,
         "evidence": [
           {
@@ -37,42 +37,9 @@
         ],
         "verification": "VERIFIED",
         "sources": 1,
-        "summary": "Official filing confirms APARINDS is acquiring another entity."
+        "summary": "Official filing announces acquisition, indicating strategic expansion."
       },
-      "prevClose": 14669
-    },
-    {
-      "ticker": "GRASIM",
-      "source": "overnight-filing",
-      "catalyst": {
-        "points": 26,
-        "hasCatalyst": true,
-        "negative": false,
-        "type": "acquisition",
-        "confidence": 92,
-        "impact": 8,
-        "stars": 4,
-        "freshness": 0.944,
-        "decay": 0.944,
-        "impactClass": "high+",
-        "influenceDays": 12,
-        "ageDays": 0.5,
-        "evidenceVersion": 2,
-        "eventPublishedAt": 1797431381000,
-        "hasFiling": true,
-        "evidence": [
-          {
-            "articleId": 1,
-            "title": "[OFFICIAL NSE FILING] Acquisition",
-            "url": null,
-            "publisher": "nse-filing"
-          }
-        ],
-        "verification": "VERIFIED",
-        "sources": 1,
-        "summary": "GRASIM files official acquisition, expanding its business footprint."
-      },
-      "prevClose": 3137.1
+      "prevClose": 211.2
     }
   ]
 }
