@@ -1,11 +1,78 @@
 {
-  "date": "2026-12-21",
-  "builtAt": "2026-12-21T02:35:41.430Z",
+  "date": "2026-12-22",
+  "builtAt": "2026-12-22T02:35:46.441Z",
   "marketContext": {
-    "tone": "neutral",
-    "summary": "Deterministic NSE breadth fallback: 57% advancers, average move +0.44%.",
+    "tone": "weak",
+    "summary": "Deterministic NSE breadth fallback: 23% advancers, average move -1.11%.",
     "sectorsInFocus": [],
     "source": "nse-snapshot-fallback"
   },
-  "watch": []
+  "watch": [
+    {
+      "ticker": "CHOLAFIN",
+      "source": "overnight-filing",
+      "catalyst": {
+        "points": 24,
+        "hasCatalyst": true,
+        "negative": false,
+        "type": "institution buying",
+        "confidence": 90,
+        "impact": 7,
+        "stars": 4,
+        "freshness": 0.927,
+        "decay": 0.927,
+        "impactClass": "high+",
+        "influenceDays": 9,
+        "ageDays": 0.49,
+        "evidenceVersion": 2,
+        "eventPublishedAt": 1797864517000,
+        "hasFiling": true,
+        "evidence": [
+          {
+            "articleId": 1,
+            "title": "[OFFICIAL NSE FILING] Qualified Institutional Placement",
+            "url": null,
+            "publisher": "nse-filing"
+          }
+        ],
+        "verification": "VERIFIED",
+        "sources": 1,
+        "summary": "Qualified Institutional Placement indicates institutional investors buying shares."
+      },
+      "prevClose": 1743
+    },
+    {
+      "ticker": "OBEROIRLTY",
+      "source": "overnight-filing",
+      "catalyst": {
+        "points": 26,
+        "hasCatalyst": true,
+        "negative": false,
+        "type": "acquisition",
+        "confidence": 95,
+        "impact": 8,
+        "stars": 4,
+        "freshness": 0.941,
+        "decay": 0.941,
+        "impactClass": "high+",
+        "influenceDays": 12,
+        "ageDays": 0.53,
+        "evidenceVersion": 2,
+        "eventPublishedAt": 1797860779000,
+        "hasFiling": true,
+        "evidence": [
+          {
+            "articleId": 1,
+            "title": "[OFFICIAL NSE FILING] Acquisition",
+            "url": null,
+            "publisher": "nse-filing"
+          }
+        ],
+        "verification": "VERIFIED",
+        "sources": 1,
+        "summary": "Company announces acquisition, expanding business scope."
+      },
+      "prevClose": 1803
+    }
+  ]
 }
