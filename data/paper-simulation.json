@@ -33,10 +33,10 @@
       "initialStopPrice": 2768.229,
       "initialStopPct": 1.5707727779653458,
       "modeledInitialRisk": 54.02,
-      "peakPrice": 2856,
-      "currentPrice": 2852,
-      "lastObservedAt": "2026-12-22T09:55:36.123Z",
-      "lastPriceUpdate": "2026-12-22T09:55:36.123Z",
+      "peakPrice": 2860,
+      "currentPrice": 2860,
+      "lastObservedAt": "2026-12-23T03:45:36.645Z",
+      "lastPriceUpdate": "2026-12-23T03:45:36.645Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -765,10 +765,10 @@
       "initialStopPrice": 1680.0183,
       "initialStopPct": 0.699070925802614,
       "modeledInitialRisk": 17.75,
-      "peakPrice": 1698,
-      "currentPrice": 1687,
-      "lastObservedAt": "2026-12-22T09:55:35.875Z",
-      "lastPriceUpdate": "2026-12-22T09:55:35.875Z",
+      "peakPrice": 1702.1,
+      "currentPrice": 1702.1,
+      "lastObservedAt": "2026-12-23T03:45:36.719Z",
+      "lastPriceUpdate": "2026-12-23T03:45:36.719Z",
       "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -32134,12 +32134,18 @@
         "SYRMA"
       ],
       "exits": []
+    },
+    "2026-12-23": {
+      "contribution": 0,
+      "invested": 0,
+      "buys": [],
+      "exits": []
     }
   },
   "lastSlots": {
     "research": 1797997200000,
     "scan": 1797933300000,
-    "risk": 1797933300000
+    "risk": 1797997500000
   },
   "dailyCache": {
     "GROWW": {
@@ -39523,7 +39529,7 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-23T03:40:37.276Z",
+  "updatedAt": "2026-12-23T03:45:37.506Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -39551,10 +39557,21 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-23T03:40:37.276Z",
-    "action": "research",
+    "at": "2026-12-23T03:45:37.506Z",
+    "action": "risk",
     "bought": null,
-    "checked": []
+    "checked": [
+      {
+        "ticker": "LAURUSLABS",
+        "status": "hold"
+      },
+      {
+        "ticker": "SYRMA",
+        "status": "hold"
+      }
+    ],
+    "entryPause": null,
+    "researchStatus": "loaded"
   },
   "discovery": {
     "at": "2026-12-22T09:55:40.835Z",
