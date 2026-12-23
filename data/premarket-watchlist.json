@@ -1,64 +1,31 @@
 {
-  "date": "2026-12-22",
-  "builtAt": "2026-12-22T02:35:46.441Z",
+  "date": "2026-12-23",
+  "builtAt": "2026-12-23T02:35:46.097Z",
   "marketContext": {
     "tone": "weak",
-    "summary": "Deterministic NSE breadth fallback: 23% advancers, average move -1.11%.",
+    "summary": "Deterministic NSE breadth fallback: 24% advancers, average move -0.77%.",
     "sectorsInFocus": [],
     "source": "nse-snapshot-fallback"
   },
   "watch": [
     {
-      "ticker": "CHOLAFIN",
-      "source": "overnight-filing",
-      "catalyst": {
-        "points": 24,
-        "hasCatalyst": true,
-        "negative": false,
-        "type": "institution buying",
-        "confidence": 90,
-        "impact": 7,
-        "stars": 4,
-        "freshness": 0.927,
-        "decay": 0.927,
-        "impactClass": "high+",
-        "influenceDays": 9,
-        "ageDays": 0.49,
-        "evidenceVersion": 2,
-        "eventPublishedAt": 1797864517000,
-        "hasFiling": true,
-        "evidence": [
-          {
-            "articleId": 1,
-            "title": "[OFFICIAL NSE FILING] Qualified Institutional Placement",
-            "url": null,
-            "publisher": "nse-filing"
-          }
-        ],
-        "verification": "VERIFIED",
-        "sources": 1,
-        "summary": "Qualified Institutional Placement indicates institutional investors buying shares."
-      },
-      "prevClose": 1743
-    },
-    {
-      "ticker": "OBEROIRLTY",
+      "ticker": "PAYTM",
       "source": "overnight-filing",
       "catalyst": {
         "points": 26,
         "hasCatalyst": true,
         "negative": false,
         "type": "acquisition",
-        "confidence": 95,
-        "impact": 8,
+        "confidence": 90,
+        "impact": 7,
         "stars": 4,
-        "freshness": 0.941,
-        "decay": 0.941,
+        "freshness": 0.952,
+        "decay": 0.952,
         "impactClass": "high+",
         "influenceDays": 12,
-        "ageDays": 0.53,
+        "ageDays": 0.43,
         "evidenceVersion": 2,
-        "eventPublishedAt": 1797860779000,
+        "eventPublishedAt": 1797956357000,
         "hasFiling": true,
         "evidence": [
           {
@@ -70,9 +37,9 @@
         ],
         "verification": "VERIFIED",
         "sources": 1,
-        "summary": "Company announces acquisition, expanding business scope."
+        "summary": "Paytm announces acquisition in official filing"
       },
-      "prevClose": 1803
+      "prevClose": 1632
     }
   ]
 }
