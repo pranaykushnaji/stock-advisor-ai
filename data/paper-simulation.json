@@ -2,7 +2,7 @@
   "version": 1,
   "strategyVersion": "paper-one-share-v2",
   "mode": "experimental-paper-only",
-  "cash": 16158.19,
+  "cash": 17857.89,
   "contributions": 20000,
   "positions": [
     {
@@ -33,10 +33,10 @@
       "initialStopPrice": 2768.229,
       "initialStopPct": 1.5707727779653458,
       "modeledInitialRisk": 54.02,
-      "peakPrice": 2877.2,
-      "currentPrice": 2877.1,
-      "lastObservedAt": "2026-12-23T04:20:40.126Z",
-      "lastPriceUpdate": "2026-12-23T04:20:40.126Z",
+      "peakPrice": 2880,
+      "currentPrice": 2880,
+      "lastObservedAt": "2026-12-23T04:25:37.502Z",
+      "lastPriceUpdate": "2026-12-23T04:25:37.502Z",
       "summary": "Completed compression-breakout entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
       "setup": {
         "status": "setup",
@@ -735,744 +735,8 @@
       "executionRuleVersion": "five-minute-three-setups-v1",
       "quoteTimestamp": "2026-12-22T04:55:39.182Z",
       "paperTrading": true,
-      "expectedEdge": null
-    },
-    {
-      "id": "2026-12-22|SYRMA|paper-one-share-v2",
-      "ticker": "SYRMA",
-      "symbol": "SYRMA",
-      "instrumentKey": "NSE_EQ|INE0DYJ01015",
-      "fullName": "Syrma SGS Technology Ltd.",
-      "sector": "Capital Goods",
-      "date": "2026-12-22",
-      "addedAt": "2026-12-22T07:50:40.347Z",
-      "strategyVersion": "paper-one-share-v2",
-      "entryLane": "trend-pullback",
-      "setupType": "trend-pullback",
-      "exitPolicy": {
-        "version": "setup-exits-v1",
-        "mode": "setup-risk",
-        "setupType": "trend-pullback",
-        "activationR": 2,
-        "trailR": 1.5,
-        "roundTripCostBps": 30,
-        "atr14Pct": null
-      },
-      "entryPrice": 1691.8455,
-      "shares": 1,
-      "investedAmount": 1691.85,
-      "entryCost": 2.54,
-      "initialStopPrice": 1680.0183,
-      "initialStopPct": 0.699070925802614,
-      "modeledInitialRisk": 17.75,
-      "peakPrice": 1722,
-      "currentPrice": 1718.2,
-      "lastObservedAt": "2026-12-23T04:20:36.930Z",
-      "lastPriceUpdate": "2026-12-23T04:20:36.930Z",
-      "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
-      "setup": {
-        "status": "setup",
-        "reason": "",
-        "signalAt": "2026-12-22T07:50:00.000Z",
-        "entryAt": "2026-12-22T07:50:40.347Z",
-        "entryPrice": 1691.8455,
-        "breakoutLevel": 1684.4,
-        "supportLevel": 1681.7,
-        "vwap": 1675.9239048179331,
-        "volumeRatio": 1.893865842894969,
-        "setupVersion": "three-setups-v1",
-        "setupType": "trend-pullback",
-        "confirmationType": "trend-pullback",
-        "confirmationAt": "2026-12-22T07:50:00.000Z"
-      },
-      "setupReview": {
-        "version": "three-setups-v1",
-        "asOf": "2026-12-22T07:50:41.787Z",
-        "selectedType": "trend-pullback",
-        "assessment": {
-          "version": "intraday-confirmation-v1",
-          "mode": "adaptive",
-          "status": "qualified",
-          "reasons": [],
-          "metrics": {
-            "return5Pct": 0.29700029700030495,
-            "return15Pct": 0.06518904823988869,
-            "return30Pct": 0.5358737719559414,
-            "relative15Pct": 0.011408280005342775,
-            "vwap": 1675.9239048179331,
-            "vwapPremiumPct": 0.9500189797577052,
-            "ema5": 1685.033360133212,
-            "typicalRangePct": 0.36652605120102894,
-            "prior5SessionReturnPct": 0.18072289156625398,
-            "ema20PremiumPct": 4.598762276920532
-          },
-          "setup": {
-            "status": "setup",
-            "reason": "",
-            "signalAt": "2026-12-22T07:50:00.000Z",
-            "entryAt": "2026-12-22T07:50:40.347Z",
-            "entryPrice": 1691.8455,
-            "breakoutLevel": 1684.4,
-            "supportLevel": 1681.7,
-            "vwap": 1675.9239048179331,
-            "volumeRatio": 1.893865842894969,
-            "setupVersion": "three-setups-v1",
-            "setupType": "trend-pullback",
-            "confirmationType": "trend-pullback",
-            "confirmationAt": "2026-12-22T07:50:00.000Z"
-          },
-          "dataQuality": {
-            "issues": []
-          },
-          "pendingSignalAt": null
-        },
-        "lanes": [
-          {
-            "type": "compression-breakout",
-            "label": "Compression breakout",
-            "status": "blocked",
-            "checks": [
-              {
-                "label": "Eight contiguous completed five-minute bars",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Fresh completed signal and subsequent execution quote",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Strong positive signal close",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Close and executable price above trigger",
-                "passed": false,
-                "measurement": null
-              },
-              {
-                "label": "At least 1.5× preceding setup-bar volume",
-                "passed": false,
-                "measurement": 1.121583781362007
-              },
-              {
-                "label": "Above session VWAP and prior daily EMA20",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Consolidation no wider than 1.5%",
-                "passed": true,
-                "measurement": 1.0891681627767769
-              },
-              {
-                "label": "Recent range contracts to 80% or less",
-                "passed": true,
-                "measurement": 0.6444444444444394
-              },
-              {
-                "label": "Volume dries to 90% or less before breakout",
-                "passed": true,
-                "measurement": 0.7177322610743325
-              },
-              {
-                "label": "Consolidation lows are not deteriorating",
-                "passed": true,
-                "measurement": null
-              }
-            ],
-            "assessment": {
-              "version": "intraday-confirmation-v1",
-              "mode": "adaptive",
-              "status": "blocked",
-              "reasons": [
-                "Close and executable price above trigger; At least 1.5× preceding setup-bar volume"
-              ],
-              "metrics": {
-                "return5Pct": 0.29700029700030495,
-                "return15Pct": 0.06518904823988869,
-                "return30Pct": 0.5358737719559414,
-                "relative15Pct": 0.011408280005342775,
-                "vwap": 1675.9239048179331,
-                "vwapPremiumPct": 0.9500189797577052,
-                "ema5": 1685.033360133212,
-                "typicalRangePct": 0.36652605120102894,
-                "prior5SessionReturnPct": 0.18072289156625398,
-                "ema20PremiumPct": 4.598762276920532
-              },
-              "setup": {
-                "status": "no_setup",
-                "reason": "Close and executable price above trigger; At least 1.5× preceding setup-bar volume",
-                "signalAt": "2026-12-22T07:50:00.000Z",
-                "entryAt": "2026-12-22T07:50:40.347Z",
-                "entryPrice": 1691.8455,
-                "breakoutLevel": 1689.2,
-                "supportLevel": 1671,
-                "vwap": 1675.9239048179331,
-                "volumeRatio": 1.121583781362007,
-                "setupVersion": "three-setups-v1",
-                "setupType": "compression-breakout",
-                "confirmationType": "compression-breakout",
-                "confirmationAt": "2026-12-22T07:50:00.000Z"
-              },
-              "dataQuality": {
-                "issues": []
-              },
-              "pendingSignalAt": null
-            },
-            "trigger": 1689.2,
-            "invalidation": 1669.329,
-            "extensionPct": 0.15661259767936198,
-            "missingConfirmation": [
-              "Close and executable price above trigger",
-              "At least 1.5× preceding setup-bar volume",
-              "Close and executable price above trigger; At least 1.5× preceding setup-bar volume"
-            ],
-            "researchStatus": "price-only",
-            "asOf": "2026-12-22T07:50:41.787Z"
-          },
-          {
-            "type": "trend-pullback",
-            "label": "Trend pullback / recovery",
-            "status": "qualified",
-            "checks": [
-              {
-                "label": "Eight contiguous completed five-minute bars",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Fresh completed signal and subsequent execution quote",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Strong positive signal close",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Close and executable price above trigger",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "At least 1.5× preceding setup-bar volume",
-                "passed": true,
-                "measurement": 1.893865842894969
-              },
-              {
-                "label": "Above session VWAP and prior daily EMA20",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Established rising impulse before pullback",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Controlled pullback of no more than 1.5%",
-                "passed": true,
-                "measurement": 0.44597728489028654
-              },
-              {
-                "label": "Pullback actually retraces from prior impulse",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Pullback holds VWAP or touches short EMA",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Pullback volume contracts versus impulse",
-                "passed": true,
-                "measurement": null
-              }
-            ],
-            "assessment": {
-              "version": "intraday-confirmation-v1",
-              "mode": "adaptive",
-              "status": "qualified",
-              "reasons": [],
-              "metrics": {
-                "return5Pct": 0.29700029700030495,
-                "return15Pct": 0.06518904823988869,
-                "return30Pct": 0.5358737719559414,
-                "relative15Pct": 0.011408280005342775,
-                "vwap": 1675.9239048179331,
-                "vwapPremiumPct": 0.9500189797577052,
-                "ema5": 1685.033360133212,
-                "typicalRangePct": 0.36652605120102894,
-                "prior5SessionReturnPct": 0.18072289156625398,
-                "ema20PremiumPct": 4.598762276920532
-              },
-              "setup": {
-                "status": "setup",
-                "reason": "",
-                "signalAt": "2026-12-22T07:50:00.000Z",
-                "entryAt": "2026-12-22T07:50:40.347Z",
-                "entryPrice": 1691.8455,
-                "breakoutLevel": 1684.4,
-                "supportLevel": 1681.7,
-                "vwap": 1675.9239048179331,
-                "volumeRatio": 1.893865842894969,
-                "setupVersion": "three-setups-v1",
-                "setupType": "trend-pullback",
-                "confirmationType": "trend-pullback",
-                "confirmationAt": "2026-12-22T07:50:00.000Z"
-              },
-              "dataQuality": {
-                "issues": []
-              },
-              "pendingSignalAt": null
-            },
-            "trigger": 1684.4,
-            "invalidation": 1680.0183,
-            "extensionPct": 0.4420268344811129,
-            "missingConfirmation": [],
-            "researchStatus": "price-only",
-            "asOf": "2026-12-22T07:50:41.787Z"
-          },
-          {
-            "type": "catalyst-continuation",
-            "label": "Verified catalyst continuation",
-            "status": "blocked",
-            "checks": [
-              {
-                "label": "Eight contiguous completed five-minute bars",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Fresh completed signal and subsequent execution quote",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Strong positive signal close",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Close and executable price above trigger",
-                "passed": false,
-                "measurement": null
-              },
-              {
-                "label": "At least 1.5× preceding setup-bar volume",
-                "passed": false,
-                "measurement": 1.121583781362007
-              },
-              {
-                "label": "Above session VWAP and prior daily EMA20",
-                "passed": true,
-                "measurement": null
-              },
-              {
-                "label": "Fresh verified positive company-specific event",
-                "passed": false,
-                "measurement": null
-              },
-              {
-                "label": "Event was known before the signal began",
-                "passed": false,
-                "measurement": null
-              },
-              {
-                "label": "Bounded consolidation before continuation",
-                "passed": true,
-                "measurement": 1.0891681627767769
-              }
-            ],
-            "assessment": {
-              "version": "intraday-confirmation-v1",
-              "mode": "adaptive",
-              "status": "blocked",
-              "reasons": [
-                "Close and executable price above trigger; At least 1.5× preceding setup-bar volume; Fresh verified positive company-specific event; Event was known before the signal began"
-              ],
-              "metrics": {
-                "return5Pct": 0.29700029700030495,
-                "return15Pct": 0.06518904823988869,
-                "return30Pct": 0.5358737719559414,
-                "relative15Pct": 0.011408280005342775,
-                "vwap": 1675.9239048179331,
-                "vwapPremiumPct": 0.9500189797577052,
-                "ema5": 1685.033360133212,
-                "typicalRangePct": 0.36652605120102894,
-                "prior5SessionReturnPct": 0.18072289156625398,
-                "ema20PremiumPct": 4.598762276920532
-              },
-              "setup": {
-                "status": "no_setup",
-                "reason": "Close and executable price above trigger; At least 1.5× preceding setup-bar volume; Fresh verified positive company-specific event; Event was known before the signal began",
-                "signalAt": "2026-12-22T07:50:00.000Z",
-                "entryAt": "2026-12-22T07:50:40.347Z",
-                "entryPrice": 1691.8455,
-                "breakoutLevel": 1689.2,
-                "supportLevel": 1671,
-                "vwap": 1675.9239048179331,
-                "volumeRatio": 1.121583781362007,
-                "setupVersion": "three-setups-v1",
-                "setupType": "catalyst-continuation",
-                "confirmationType": "catalyst-continuation",
-                "confirmationAt": "2026-12-22T07:50:00.000Z"
-              },
-              "dataQuality": {
-                "issues": []
-              },
-              "pendingSignalAt": null
-            },
-            "trigger": 1689.2,
-            "invalidation": 1669.329,
-            "extensionPct": 0.15661259767936198,
-            "missingConfirmation": [
-              "Close and executable price above trigger",
-              "At least 1.5× preceding setup-bar volume",
-              "Fresh verified positive company-specific event",
-              "Event was known before the signal began",
-              "Close and executable price above trigger; At least 1.5× preceding setup-bar volume; Fresh verified positive company-specific event; Event was known before the signal began"
-            ],
-            "researchStatus": "price-only",
-            "asOf": "2026-12-22T07:50:41.787Z"
-          }
-        ]
-      },
-      "entryAssessment": {
-        "version": "intraday-confirmation-v1",
-        "mode": "adaptive",
-        "status": "qualified",
-        "reasons": [],
-        "metrics": {
-          "return5Pct": 0.29700029700030495,
-          "return15Pct": 0.06518904823988869,
-          "return30Pct": 0.5358737719559414,
-          "relative15Pct": 0.011408280005342775,
-          "vwap": 1675.9239048179331,
-          "vwapPremiumPct": 0.9500189797577052,
-          "ema5": 1685.033360133212,
-          "typicalRangePct": 0.36652605120102894,
-          "prior5SessionReturnPct": 0.18072289156625398,
-          "ema20PremiumPct": 4.598762276920532
-        },
-        "setup": {
-          "status": "setup",
-          "reason": "",
-          "signalAt": "2026-12-22T07:50:00.000Z",
-          "entryAt": "2026-12-22T07:50:40.347Z",
-          "entryPrice": 1691.8455,
-          "breakoutLevel": 1684.4,
-          "supportLevel": 1681.7,
-          "vwap": 1675.9239048179331,
-          "volumeRatio": 1.893865842894969,
-          "setupVersion": "three-setups-v1",
-          "setupType": "trend-pullback",
-          "confirmationType": "trend-pullback",
-          "confirmationAt": "2026-12-22T07:50:00.000Z"
-        },
-        "dataQuality": {
-          "issues": []
-        },
-        "pendingSignalAt": null
-      },
-      "entryMarket": {
-        "version": "intraday-confirmation-v1",
-        "at": "2026-12-22T07:50:41.787Z",
-        "status": "supportive",
-        "reasons": [],
-        "metrics": {
-          "return5Pct": 0.1303995092704291,
-          "return15Pct": 0.05378076823454592,
-          "return30Pct": 0.08385993018265037,
-          "close": 25301.45,
-          "ema5": 25285.51502689772,
-          "lastBarAt": "2026-12-22T07:50:00.000Z",
-          "dayChangePct": -0.9746680202092572
-        },
-        "source": "completed provider candles + timestamped index snapshot"
-      },
-      "researchCohort": "price-only",
-      "decisionEvidence": {
-        "version": 1,
-        "asOf": "2026-12-22T07:50:41.787Z",
-        "scope": "decision-time inputs; not current live metrics",
-        "metrics": {
-          "executionPrice": {
-            "label": "Modeled entry ask + slippage",
-            "value": 1691.8455,
-            "unit": "INR",
-            "source": "Upstox order book",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "bidPrice": {
-            "label": "Observed best bid",
-            "value": 1690,
-            "unit": "INR",
-            "source": "Upstox order book",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "askPrice": {
-            "label": "Observed best ask",
-            "value": 1691,
-            "unit": "INR",
-            "source": "Upstox order book",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "spreadBps": {
-            "label": "Bid/ask spread",
-            "value": 5.915409642117716,
-            "unit": "bp",
-            "source": "Upstox order book",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "quoteAgeSeconds": {
-            "label": "Execution quote age",
-            "value": 1.44,
-            "unit": "s",
-            "source": "Upstox last trade timestamp",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "ema20": {
-            "label": "20-session EMA",
-            "value": 1617.4622559308252,
-            "unit": "INR",
-            "source": "Upstox prior daily closes",
-            "asOf": "2026-12-21T15:30:00+05:30",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "averageTurnoverCr": {
-            "label": "20-session average traded value",
-            "value": 186.087909019,
-            "unit": "₹ Cr",
-            "source": "Upstox prior daily close × volume",
-            "asOf": "2026-12-21T15:30:00+05:30",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "vwap": {
-            "label": "Signal session VWAP",
-            "value": 1675.9239048179331,
-            "unit": "INR",
-            "source": "Completed five-minute candles (typical-price approximation)",
-            "asOf": "2026-12-22T07:50:00.000Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "breakoutLevel": {
-            "label": "Pullback recovery trigger",
-            "value": 1684.4,
-            "unit": "INR",
-            "source": "Completed five-minute candles pre-signal structure",
-            "asOf": "2026-12-22T07:50:00.000Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "initialStop": {
-            "label": "Initial structural stop",
-            "value": 1680.0183,
-            "unit": "INR",
-            "source": "Range support × 0.999",
-            "asOf": "2026-12-22T07:50:00.000Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "breakoutVolumeRatio": {
-            "label": "Recovery volume / pullback-bar average",
-            "value": 1.893865842894969,
-            "unit": "×",
-            "source": "Completed five-minute candles",
-            "asOf": "2026-12-22T07:50:00.000Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "stockDayReturnPct": {
-            "label": "Stock change since previous close",
-            "value": 1.6837041491280846,
-            "unit": "%",
-            "source": "Upstox quote",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "niftyDayReturnPct": {
-            "label": "Nifty change since previous close",
-            "value": -0.9746680202092572,
-            "unit": "%",
-            "source": "Upstox index snapshot",
-            "asOf": "2026-12-22T07:50:41.686Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "safetyReady": {
-            "label": "Surveillance / event context loaded",
-            "value": true,
-            "unit": "boolean",
-            "source": "NSE snapshot + saved event checks",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "stock5Pct": {
-            "label": "Stock: recent 5 minutes",
-            "value": 0.29700029700030495,
-            "unit": "%",
-            "source": "Completed five-minute candles",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "stock15Pct": {
-            "label": "Stock: recent 15 minutes",
-            "value": 0.06518904823988869,
-            "unit": "%",
-            "source": "Completed five-minute candles",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "relative15Pct": {
-            "label": "Stock minus Nifty: recent 15 minutes",
-            "value": 0.011408280005342775,
-            "unit": "%",
-            "source": "Completed five-minute candles",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "nifty5Pct": {
-            "label": "Nifty: recent 5 minutes",
-            "value": 0.1303995092704291,
-            "unit": "%",
-            "source": "Completed five-minute candles",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "nifty15Pct": {
-            "label": "Nifty: recent 15 minutes",
-            "value": 0.05378076823454592,
-            "unit": "%",
-            "source": "Completed five-minute candles",
-            "asOf": "2026-12-22T07:50:41.787Z",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "prior5Pct": {
-            "label": "Stock: prior 5 completed sessions",
-            "value": 0.18072289156625398,
-            "unit": "%",
-            "source": "Upstox completed daily history",
-            "asOf": "2026-12-21T15:30:00+05:30",
-            "required": true,
-            "status": "available",
-            "reason": null
-          },
-          "sessionVolumeRatio": {
-            "label": "Volume so far / average FULL-day volume",
-            "value": 0.5439853694017068,
-            "unit": "×",
-            "source": "Upstox session volume / Upstox prior 20 daily volumes",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": false,
-            "status": "available",
-            "reason": null
-          },
-          "rsi14": {
-            "label": "Daily RSI (14)",
-            "value": 56.98,
-            "unit": "/100",
-            "source": "Upstox prior daily closes; Wilder smoothing",
-            "asOf": "2026-12-21T15:30:00+05:30",
-            "required": false,
-            "status": "available",
-            "reason": null
-          },
-          "atr14Pct": {
-            "label": "Daily ATR (14)",
-            "value": 3.63,
-            "unit": "%",
-            "source": "Upstox prior daily OHLC",
-            "asOf": "2026-12-21T15:30:00+05:30",
-            "required": false,
-            "status": "available",
-            "reason": null
-          },
-          "ema50": {
-            "label": "50-session EMA",
-            "value": 1612.0924297363586,
-            "unit": "INR",
-            "source": "Upstox prior daily closes",
-            "asOf": "2026-12-21T15:30:00+05:30",
-            "required": false,
-            "status": "available",
-            "reason": null
-          },
-          "exchangeAverage": {
-            "label": "Exchange average traded price",
-            "value": 1676.04,
-            "unit": "INR",
-            "source": "Upstox average_price; separate from the computed signal VWAP",
-            "asOf": "2026-12-22T07:50:40.347Z",
-            "required": false,
-            "status": "available",
-            "reason": null
-          }
-        },
-        "readiness": {
-          "ready": true,
-          "requiredTotal": 20,
-          "requiredAvailable": 20,
-          "missingRequired": [],
-          "invalidInputs": []
-        },
-        "notUsed": [
-          "LLM confidence / win probability",
-          "Institutional ownership or delivery percentage",
-          "Legacy composite / flow score"
-        ]
-      },
-      "discoveryScore": 63.5,
-      "research": null,
-      "executionRuleVersion": "five-minute-three-setups-v1",
-      "quoteTimestamp": "2026-12-22T07:50:40.347Z",
-      "paperTrading": true,
       "expectedEdge": null,
-      "trailingStopPrice": 1704.2592
+      "trailingStopPrice": 2835.8235
     }
   ],
   "trades": [
@@ -31772,6 +31036,766 @@
       "exitCost": 0.86,
       "estimatedCostAmount": 1.73,
       "executionModel": "observed-bid-plus-slippage-paper-only"
+    },
+    {
+      "id": "2026-12-22|SYRMA|paper-one-share-v2",
+      "ticker": "SYRMA",
+      "symbol": "SYRMA",
+      "instrumentKey": "NSE_EQ|INE0DYJ01015",
+      "fullName": "Syrma SGS Technology Ltd.",
+      "sector": "Capital Goods",
+      "date": "2026-12-22",
+      "addedAt": "2026-12-22T07:50:40.347Z",
+      "strategyVersion": "paper-one-share-v2",
+      "entryLane": "trend-pullback",
+      "setupType": "trend-pullback",
+      "exitPolicy": {
+        "version": "setup-exits-v1",
+        "mode": "setup-risk",
+        "setupType": "trend-pullback",
+        "activationR": 2,
+        "trailR": 1.5,
+        "roundTripCostBps": 30,
+        "atr14Pct": null
+      },
+      "entryPrice": 1691.8455,
+      "shares": 1,
+      "investedAmount": 1691.85,
+      "entryCost": 2.54,
+      "initialStopPrice": 1680.0183,
+      "initialStopPct": 0.699070925802614,
+      "modeledInitialRisk": 17.75,
+      "peakPrice": 1722,
+      "currentPrice": 1703.2,
+      "lastObservedAt": "2026-12-23T04:25:37.240Z",
+      "lastPriceUpdate": "2026-12-23T04:25:37.240Z",
+      "summary": "Completed trend-pullback entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.",
+      "setup": {
+        "status": "setup",
+        "reason": "",
+        "signalAt": "2026-12-22T07:50:00.000Z",
+        "entryAt": "2026-12-22T07:50:40.347Z",
+        "entryPrice": 1691.8455,
+        "breakoutLevel": 1684.4,
+        "supportLevel": 1681.7,
+        "vwap": 1675.9239048179331,
+        "volumeRatio": 1.893865842894969,
+        "setupVersion": "three-setups-v1",
+        "setupType": "trend-pullback",
+        "confirmationType": "trend-pullback",
+        "confirmationAt": "2026-12-22T07:50:00.000Z"
+      },
+      "setupReview": {
+        "version": "three-setups-v1",
+        "asOf": "2026-12-22T07:50:41.787Z",
+        "selectedType": "trend-pullback",
+        "assessment": {
+          "version": "intraday-confirmation-v1",
+          "mode": "adaptive",
+          "status": "qualified",
+          "reasons": [],
+          "metrics": {
+            "return5Pct": 0.29700029700030495,
+            "return15Pct": 0.06518904823988869,
+            "return30Pct": 0.5358737719559414,
+            "relative15Pct": 0.011408280005342775,
+            "vwap": 1675.9239048179331,
+            "vwapPremiumPct": 0.9500189797577052,
+            "ema5": 1685.033360133212,
+            "typicalRangePct": 0.36652605120102894,
+            "prior5SessionReturnPct": 0.18072289156625398,
+            "ema20PremiumPct": 4.598762276920532
+          },
+          "setup": {
+            "status": "setup",
+            "reason": "",
+            "signalAt": "2026-12-22T07:50:00.000Z",
+            "entryAt": "2026-12-22T07:50:40.347Z",
+            "entryPrice": 1691.8455,
+            "breakoutLevel": 1684.4,
+            "supportLevel": 1681.7,
+            "vwap": 1675.9239048179331,
+            "volumeRatio": 1.893865842894969,
+            "setupVersion": "three-setups-v1",
+            "setupType": "trend-pullback",
+            "confirmationType": "trend-pullback",
+            "confirmationAt": "2026-12-22T07:50:00.000Z"
+          },
+          "dataQuality": {
+            "issues": []
+          },
+          "pendingSignalAt": null
+        },
+        "lanes": [
+          {
+            "type": "compression-breakout",
+            "label": "Compression breakout",
+            "status": "blocked",
+            "checks": [
+              {
+                "label": "Eight contiguous completed five-minute bars",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Fresh completed signal and subsequent execution quote",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Strong positive signal close",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Close and executable price above trigger",
+                "passed": false,
+                "measurement": null
+              },
+              {
+                "label": "At least 1.5× preceding setup-bar volume",
+                "passed": false,
+                "measurement": 1.121583781362007
+              },
+              {
+                "label": "Above session VWAP and prior daily EMA20",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Consolidation no wider than 1.5%",
+                "passed": true,
+                "measurement": 1.0891681627767769
+              },
+              {
+                "label": "Recent range contracts to 80% or less",
+                "passed": true,
+                "measurement": 0.6444444444444394
+              },
+              {
+                "label": "Volume dries to 90% or less before breakout",
+                "passed": true,
+                "measurement": 0.7177322610743325
+              },
+              {
+                "label": "Consolidation lows are not deteriorating",
+                "passed": true,
+                "measurement": null
+              }
+            ],
+            "assessment": {
+              "version": "intraday-confirmation-v1",
+              "mode": "adaptive",
+              "status": "blocked",
+              "reasons": [
+                "Close and executable price above trigger; At least 1.5× preceding setup-bar volume"
+              ],
+              "metrics": {
+                "return5Pct": 0.29700029700030495,
+                "return15Pct": 0.06518904823988869,
+                "return30Pct": 0.5358737719559414,
+                "relative15Pct": 0.011408280005342775,
+                "vwap": 1675.9239048179331,
+                "vwapPremiumPct": 0.9500189797577052,
+                "ema5": 1685.033360133212,
+                "typicalRangePct": 0.36652605120102894,
+                "prior5SessionReturnPct": 0.18072289156625398,
+                "ema20PremiumPct": 4.598762276920532
+              },
+              "setup": {
+                "status": "no_setup",
+                "reason": "Close and executable price above trigger; At least 1.5× preceding setup-bar volume",
+                "signalAt": "2026-12-22T07:50:00.000Z",
+                "entryAt": "2026-12-22T07:50:40.347Z",
+                "entryPrice": 1691.8455,
+                "breakoutLevel": 1689.2,
+                "supportLevel": 1671,
+                "vwap": 1675.9239048179331,
+                "volumeRatio": 1.121583781362007,
+                "setupVersion": "three-setups-v1",
+                "setupType": "compression-breakout",
+                "confirmationType": "compression-breakout",
+                "confirmationAt": "2026-12-22T07:50:00.000Z"
+              },
+              "dataQuality": {
+                "issues": []
+              },
+              "pendingSignalAt": null
+            },
+            "trigger": 1689.2,
+            "invalidation": 1669.329,
+            "extensionPct": 0.15661259767936198,
+            "missingConfirmation": [
+              "Close and executable price above trigger",
+              "At least 1.5× preceding setup-bar volume",
+              "Close and executable price above trigger; At least 1.5× preceding setup-bar volume"
+            ],
+            "researchStatus": "price-only",
+            "asOf": "2026-12-22T07:50:41.787Z"
+          },
+          {
+            "type": "trend-pullback",
+            "label": "Trend pullback / recovery",
+            "status": "qualified",
+            "checks": [
+              {
+                "label": "Eight contiguous completed five-minute bars",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Fresh completed signal and subsequent execution quote",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Strong positive signal close",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Close and executable price above trigger",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "At least 1.5× preceding setup-bar volume",
+                "passed": true,
+                "measurement": 1.893865842894969
+              },
+              {
+                "label": "Above session VWAP and prior daily EMA20",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Established rising impulse before pullback",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Controlled pullback of no more than 1.5%",
+                "passed": true,
+                "measurement": 0.44597728489028654
+              },
+              {
+                "label": "Pullback actually retraces from prior impulse",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Pullback holds VWAP or touches short EMA",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Pullback volume contracts versus impulse",
+                "passed": true,
+                "measurement": null
+              }
+            ],
+            "assessment": {
+              "version": "intraday-confirmation-v1",
+              "mode": "adaptive",
+              "status": "qualified",
+              "reasons": [],
+              "metrics": {
+                "return5Pct": 0.29700029700030495,
+                "return15Pct": 0.06518904823988869,
+                "return30Pct": 0.5358737719559414,
+                "relative15Pct": 0.011408280005342775,
+                "vwap": 1675.9239048179331,
+                "vwapPremiumPct": 0.9500189797577052,
+                "ema5": 1685.033360133212,
+                "typicalRangePct": 0.36652605120102894,
+                "prior5SessionReturnPct": 0.18072289156625398,
+                "ema20PremiumPct": 4.598762276920532
+              },
+              "setup": {
+                "status": "setup",
+                "reason": "",
+                "signalAt": "2026-12-22T07:50:00.000Z",
+                "entryAt": "2026-12-22T07:50:40.347Z",
+                "entryPrice": 1691.8455,
+                "breakoutLevel": 1684.4,
+                "supportLevel": 1681.7,
+                "vwap": 1675.9239048179331,
+                "volumeRatio": 1.893865842894969,
+                "setupVersion": "three-setups-v1",
+                "setupType": "trend-pullback",
+                "confirmationType": "trend-pullback",
+                "confirmationAt": "2026-12-22T07:50:00.000Z"
+              },
+              "dataQuality": {
+                "issues": []
+              },
+              "pendingSignalAt": null
+            },
+            "trigger": 1684.4,
+            "invalidation": 1680.0183,
+            "extensionPct": 0.4420268344811129,
+            "missingConfirmation": [],
+            "researchStatus": "price-only",
+            "asOf": "2026-12-22T07:50:41.787Z"
+          },
+          {
+            "type": "catalyst-continuation",
+            "label": "Verified catalyst continuation",
+            "status": "blocked",
+            "checks": [
+              {
+                "label": "Eight contiguous completed five-minute bars",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Fresh completed signal and subsequent execution quote",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Strong positive signal close",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Close and executable price above trigger",
+                "passed": false,
+                "measurement": null
+              },
+              {
+                "label": "At least 1.5× preceding setup-bar volume",
+                "passed": false,
+                "measurement": 1.121583781362007
+              },
+              {
+                "label": "Above session VWAP and prior daily EMA20",
+                "passed": true,
+                "measurement": null
+              },
+              {
+                "label": "Fresh verified positive company-specific event",
+                "passed": false,
+                "measurement": null
+              },
+              {
+                "label": "Event was known before the signal began",
+                "passed": false,
+                "measurement": null
+              },
+              {
+                "label": "Bounded consolidation before continuation",
+                "passed": true,
+                "measurement": 1.0891681627767769
+              }
+            ],
+            "assessment": {
+              "version": "intraday-confirmation-v1",
+              "mode": "adaptive",
+              "status": "blocked",
+              "reasons": [
+                "Close and executable price above trigger; At least 1.5× preceding setup-bar volume; Fresh verified positive company-specific event; Event was known before the signal began"
+              ],
+              "metrics": {
+                "return5Pct": 0.29700029700030495,
+                "return15Pct": 0.06518904823988869,
+                "return30Pct": 0.5358737719559414,
+                "relative15Pct": 0.011408280005342775,
+                "vwap": 1675.9239048179331,
+                "vwapPremiumPct": 0.9500189797577052,
+                "ema5": 1685.033360133212,
+                "typicalRangePct": 0.36652605120102894,
+                "prior5SessionReturnPct": 0.18072289156625398,
+                "ema20PremiumPct": 4.598762276920532
+              },
+              "setup": {
+                "status": "no_setup",
+                "reason": "Close and executable price above trigger; At least 1.5× preceding setup-bar volume; Fresh verified positive company-specific event; Event was known before the signal began",
+                "signalAt": "2026-12-22T07:50:00.000Z",
+                "entryAt": "2026-12-22T07:50:40.347Z",
+                "entryPrice": 1691.8455,
+                "breakoutLevel": 1689.2,
+                "supportLevel": 1671,
+                "vwap": 1675.9239048179331,
+                "volumeRatio": 1.121583781362007,
+                "setupVersion": "three-setups-v1",
+                "setupType": "catalyst-continuation",
+                "confirmationType": "catalyst-continuation",
+                "confirmationAt": "2026-12-22T07:50:00.000Z"
+              },
+              "dataQuality": {
+                "issues": []
+              },
+              "pendingSignalAt": null
+            },
+            "trigger": 1689.2,
+            "invalidation": 1669.329,
+            "extensionPct": 0.15661259767936198,
+            "missingConfirmation": [
+              "Close and executable price above trigger",
+              "At least 1.5× preceding setup-bar volume",
+              "Fresh verified positive company-specific event",
+              "Event was known before the signal began",
+              "Close and executable price above trigger; At least 1.5× preceding setup-bar volume; Fresh verified positive company-specific event; Event was known before the signal began"
+            ],
+            "researchStatus": "price-only",
+            "asOf": "2026-12-22T07:50:41.787Z"
+          }
+        ]
+      },
+      "entryAssessment": {
+        "version": "intraday-confirmation-v1",
+        "mode": "adaptive",
+        "status": "qualified",
+        "reasons": [],
+        "metrics": {
+          "return5Pct": 0.29700029700030495,
+          "return15Pct": 0.06518904823988869,
+          "return30Pct": 0.5358737719559414,
+          "relative15Pct": 0.011408280005342775,
+          "vwap": 1675.9239048179331,
+          "vwapPremiumPct": 0.9500189797577052,
+          "ema5": 1685.033360133212,
+          "typicalRangePct": 0.36652605120102894,
+          "prior5SessionReturnPct": 0.18072289156625398,
+          "ema20PremiumPct": 4.598762276920532
+        },
+        "setup": {
+          "status": "setup",
+          "reason": "",
+          "signalAt": "2026-12-22T07:50:00.000Z",
+          "entryAt": "2026-12-22T07:50:40.347Z",
+          "entryPrice": 1691.8455,
+          "breakoutLevel": 1684.4,
+          "supportLevel": 1681.7,
+          "vwap": 1675.9239048179331,
+          "volumeRatio": 1.893865842894969,
+          "setupVersion": "three-setups-v1",
+          "setupType": "trend-pullback",
+          "confirmationType": "trend-pullback",
+          "confirmationAt": "2026-12-22T07:50:00.000Z"
+        },
+        "dataQuality": {
+          "issues": []
+        },
+        "pendingSignalAt": null
+      },
+      "entryMarket": {
+        "version": "intraday-confirmation-v1",
+        "at": "2026-12-22T07:50:41.787Z",
+        "status": "supportive",
+        "reasons": [],
+        "metrics": {
+          "return5Pct": 0.1303995092704291,
+          "return15Pct": 0.05378076823454592,
+          "return30Pct": 0.08385993018265037,
+          "close": 25301.45,
+          "ema5": 25285.51502689772,
+          "lastBarAt": "2026-12-22T07:50:00.000Z",
+          "dayChangePct": -0.9746680202092572
+        },
+        "source": "completed provider candles + timestamped index snapshot"
+      },
+      "researchCohort": "price-only",
+      "decisionEvidence": {
+        "version": 1,
+        "asOf": "2026-12-22T07:50:41.787Z",
+        "scope": "decision-time inputs; not current live metrics",
+        "metrics": {
+          "executionPrice": {
+            "label": "Modeled entry ask + slippage",
+            "value": 1691.8455,
+            "unit": "INR",
+            "source": "Upstox order book",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "bidPrice": {
+            "label": "Observed best bid",
+            "value": 1690,
+            "unit": "INR",
+            "source": "Upstox order book",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "askPrice": {
+            "label": "Observed best ask",
+            "value": 1691,
+            "unit": "INR",
+            "source": "Upstox order book",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "spreadBps": {
+            "label": "Bid/ask spread",
+            "value": 5.915409642117716,
+            "unit": "bp",
+            "source": "Upstox order book",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "quoteAgeSeconds": {
+            "label": "Execution quote age",
+            "value": 1.44,
+            "unit": "s",
+            "source": "Upstox last trade timestamp",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "ema20": {
+            "label": "20-session EMA",
+            "value": 1617.4622559308252,
+            "unit": "INR",
+            "source": "Upstox prior daily closes",
+            "asOf": "2026-12-21T15:30:00+05:30",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "averageTurnoverCr": {
+            "label": "20-session average traded value",
+            "value": 186.087909019,
+            "unit": "₹ Cr",
+            "source": "Upstox prior daily close × volume",
+            "asOf": "2026-12-21T15:30:00+05:30",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "vwap": {
+            "label": "Signal session VWAP",
+            "value": 1675.9239048179331,
+            "unit": "INR",
+            "source": "Completed five-minute candles (typical-price approximation)",
+            "asOf": "2026-12-22T07:50:00.000Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "breakoutLevel": {
+            "label": "Pullback recovery trigger",
+            "value": 1684.4,
+            "unit": "INR",
+            "source": "Completed five-minute candles pre-signal structure",
+            "asOf": "2026-12-22T07:50:00.000Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "initialStop": {
+            "label": "Initial structural stop",
+            "value": 1680.0183,
+            "unit": "INR",
+            "source": "Range support × 0.999",
+            "asOf": "2026-12-22T07:50:00.000Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "breakoutVolumeRatio": {
+            "label": "Recovery volume / pullback-bar average",
+            "value": 1.893865842894969,
+            "unit": "×",
+            "source": "Completed five-minute candles",
+            "asOf": "2026-12-22T07:50:00.000Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "stockDayReturnPct": {
+            "label": "Stock change since previous close",
+            "value": 1.6837041491280846,
+            "unit": "%",
+            "source": "Upstox quote",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "niftyDayReturnPct": {
+            "label": "Nifty change since previous close",
+            "value": -0.9746680202092572,
+            "unit": "%",
+            "source": "Upstox index snapshot",
+            "asOf": "2026-12-22T07:50:41.686Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "safetyReady": {
+            "label": "Surveillance / event context loaded",
+            "value": true,
+            "unit": "boolean",
+            "source": "NSE snapshot + saved event checks",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "stock5Pct": {
+            "label": "Stock: recent 5 minutes",
+            "value": 0.29700029700030495,
+            "unit": "%",
+            "source": "Completed five-minute candles",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "stock15Pct": {
+            "label": "Stock: recent 15 minutes",
+            "value": 0.06518904823988869,
+            "unit": "%",
+            "source": "Completed five-minute candles",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "relative15Pct": {
+            "label": "Stock minus Nifty: recent 15 minutes",
+            "value": 0.011408280005342775,
+            "unit": "%",
+            "source": "Completed five-minute candles",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "nifty5Pct": {
+            "label": "Nifty: recent 5 minutes",
+            "value": 0.1303995092704291,
+            "unit": "%",
+            "source": "Completed five-minute candles",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "nifty15Pct": {
+            "label": "Nifty: recent 15 minutes",
+            "value": 0.05378076823454592,
+            "unit": "%",
+            "source": "Completed five-minute candles",
+            "asOf": "2026-12-22T07:50:41.787Z",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "prior5Pct": {
+            "label": "Stock: prior 5 completed sessions",
+            "value": 0.18072289156625398,
+            "unit": "%",
+            "source": "Upstox completed daily history",
+            "asOf": "2026-12-21T15:30:00+05:30",
+            "required": true,
+            "status": "available",
+            "reason": null
+          },
+          "sessionVolumeRatio": {
+            "label": "Volume so far / average FULL-day volume",
+            "value": 0.5439853694017068,
+            "unit": "×",
+            "source": "Upstox session volume / Upstox prior 20 daily volumes",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": false,
+            "status": "available",
+            "reason": null
+          },
+          "rsi14": {
+            "label": "Daily RSI (14)",
+            "value": 56.98,
+            "unit": "/100",
+            "source": "Upstox prior daily closes; Wilder smoothing",
+            "asOf": "2026-12-21T15:30:00+05:30",
+            "required": false,
+            "status": "available",
+            "reason": null
+          },
+          "atr14Pct": {
+            "label": "Daily ATR (14)",
+            "value": 3.63,
+            "unit": "%",
+            "source": "Upstox prior daily OHLC",
+            "asOf": "2026-12-21T15:30:00+05:30",
+            "required": false,
+            "status": "available",
+            "reason": null
+          },
+          "ema50": {
+            "label": "50-session EMA",
+            "value": 1612.0924297363586,
+            "unit": "INR",
+            "source": "Upstox prior daily closes",
+            "asOf": "2026-12-21T15:30:00+05:30",
+            "required": false,
+            "status": "available",
+            "reason": null
+          },
+          "exchangeAverage": {
+            "label": "Exchange average traded price",
+            "value": 1676.04,
+            "unit": "INR",
+            "source": "Upstox average_price; separate from the computed signal VWAP",
+            "asOf": "2026-12-22T07:50:40.347Z",
+            "required": false,
+            "status": "available",
+            "reason": null
+          }
+        },
+        "readiness": {
+          "ready": true,
+          "requiredTotal": 20,
+          "requiredAvailable": 20,
+          "missingRequired": [],
+          "invalidInputs": []
+        },
+        "notUsed": [
+          "LLM confidence / win probability",
+          "Institutional ownership or delivery percentage",
+          "Legacy composite / flow score"
+        ]
+      },
+      "discoveryScore": 63.5,
+      "research": null,
+      "executionRuleVersion": "five-minute-three-setups-v1",
+      "quoteTimestamp": "2026-12-22T07:50:40.347Z",
+      "paperTrading": true,
+      "expectedEdge": null,
+      "trailingStopPrice": 1704.2592,
+      "exitIntent": {
+        "id": "2026-12-22|SYRMA|paper-one-share-v2|setup-exits-v1",
+        "observedAt": "2026-12-23T04:25:37.240Z",
+        "triggerPrice": 1704.2592,
+        "observedFillPrice": 1703.1,
+        "reason": "experimental profit protection",
+        "grossReturnPct": 0.6652203171034321,
+        "estimatedNetReturnPct": 0.3652203171034321,
+        "execution": "shadow-observation-only"
+      },
+      "entryAt": "2026-12-22T07:50:40.347Z",
+      "entryDate": "2026-12-22",
+      "exitAt": "2026-12-23T04:25:37.240Z",
+      "exitDate": "2026-12-23",
+      "exitPrice": 1702.24845,
+      "triggerPrice": 1704.2592,
+      "exitReason": "experimental profit protection",
+      "realizedPnl": 10.4,
+      "realizedNetPnl": 5.31,
+      "realizedPnlPct": 0.61,
+      "exitCost": 2.55,
+      "estimatedCostAmount": 5.09,
+      "executionModel": "observed-bid-plus-slippage-paper-only"
     }
   ],
   "days": {
@@ -32140,13 +32164,15 @@
       "contribution": 0,
       "invested": 0,
       "buys": [],
-      "exits": []
+      "exits": [
+        "SYRMA"
+      ]
     }
   },
   "lastSlots": {
     "research": 1797997200000,
     "scan": 1797999600000,
-    "risk": 1797999600000
+    "risk": 1797999900000
   },
   "dailyCache": {
     "GROWW": {
@@ -45271,7 +45297,7 @@
       }
     }
   ],
-  "updatedAt": "2026-12-23T04:20:41.411Z",
+  "updatedAt": "2026-12-23T04:25:38.166Z",
   "config": {
     "version": "paper-one-share-v2",
     "dailyInvestment": null,
@@ -45299,8 +45325,8 @@
     "exitMode": "setup-risk"
   },
   "lastCheck": {
-    "at": "2026-12-23T04:20:41.411Z",
-    "action": "scan",
+    "at": "2026-12-23T04:25:38.166Z",
+    "action": "risk",
     "bought": null,
     "checked": [
       {
@@ -45309,7 +45335,9 @@
       },
       {
         "ticker": "SYRMA",
-        "status": "hold"
+        "status": "sold",
+        "reason": "experimental profit protection",
+        "netPnl": 5.31
       }
     ],
     "entryPause": null,
