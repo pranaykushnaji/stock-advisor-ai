@@ -74,7 +74,7 @@ test('homepage shows returns and recent picks without engine, rule or calculatio
   const sim=account({updatedAt:'2026-11-05T09:55:00Z',positions:[{ticker:'PICK',id:'PICK',fullName:'Picked Company',addedAt:'2026-11-05T04:00:00Z',investedAmount:1000,entryPrice:100,currentPrice:110,shares:10,lastPriceUpdate:'2026-11-05T09:55:00Z'}]}),
     fmt={e:escapeHTML,money,dateTime,decimal:n=>String(n),percent:n=>n==null?'Not available':n.toFixed(2)+'%'};
   const html=renderWorkspaceOverview({sim,suggestions:[]},fmt);
-  assert.match(html,/TOTAL RETURN/);assert.match(html,/Avg\. profit per closed stock/);assert.match(html,/Latest picks/);assert.match(html,/PICK/);
+  assert.match(html,/Total return/i);assert.match(html,/Avg\. profit per closed stock/);assert.match(html,/Latest picks/);assert.match(html,/PICK/);
   assert.doesNotMatch(html,/Engine pulse|Scan activity|Discovery score|Strategy & safeguards|How returns are calculated|New-entry policy/);
   assert.match(html,/#results/);assert.match(html,/#positions/);
 });

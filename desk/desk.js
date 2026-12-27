@@ -1,6 +1,8 @@
+import {investmentHistory} from './investment-history.js?v=20261228-glass';
+import {bindProfitChart} from './profit-chart.js?v=20261228-glass';
 /* Static, read-only desk. Exported helpers have no browser or network dependencies. */
 import { laneStats, expectedEdge, EDGE_COST_BPS } from '../research/evidence.js';
-import {renderSignalCards,renderWorkspaceOverview,renderWorkspaceSystem,renderReplayPanel,renderPerformanceTracker} from './workspace.js?v=20261227-paper';
+import {renderSignalCards,renderWorkspaceOverview,renderWorkspaceSystem,renderReplayPanel,renderPerformanceTracker} from './workspace.js?v=20261228-glass';
 import {estimatedTradeCost, tradeNetAmount, tradeNetReturnPct, positionReturnPct, performanceSummary} from './performance.js';
 import {visibleRefresh} from './visible-refresh.js';
 import {renderDecisionDetails} from './decision-details.js';
@@ -336,11 +338,6 @@ function evidenceCard(trades) {
     <p class="small muted">As of ${e(momentum.asOf)} (excludes same-day exits). Shared evidence rules exclude synthetic, voided, backdated and duplicate trades. Historical paper results contain mixed / unknown strategy versions; these are old results, not performance of the new strategy. The review pause is not a live engine status. No validated forecast or portfolio return is implied.</p>
   </section>`;
 }
-function renderOverview(data, suggestions, ledger, coverage) {
-  return data["paper-simulation"]
-    ? renderWorkspaceOverview({sim:data["paper-simulation"],suggestions,ledger},{e,money,decimal,percent,dateTime})
-    : empty("Simulation state unavailable", "The paper account could not be read. This is not a zero balance. Check data health.");
-}
 export function renderPositions(positions, ledger) {
   const intro = heading('Paper ledger', 'Positions', 'Open paper positions valued only from recorded shares, entry and current price.');
   if (positions === null) return intro + empty('Positions unavailable', 'paper-simulation.json could not be read. No position count or value can be inferred.');
@@ -389,8 +386,9 @@ export function startDesk(doc = document, win = window) {
   const tabs = tabNames.map(name => $(`tab-${name}`));
   let active = 'overview';
   function selectTab(name, focus = false) {
+    if (name !== active) win.scrollTo(0,0);
     active = tabNames.includes(name) ? name : 'overview';
-    if($('page-label'))$('page-label').textContent=active[0].toUpperCase()+active.slice(1);
+    doc.title = active[0].toUpperCase()+active.slice(1)+' · StockAdvisor';
     for (const key of tabNames) {
       const tab = $(`tab-${key}`), selected = key === active;
       tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
@@ -422,9 +420,10 @@ export function startDesk(doc = document, win = window) {
   function setTheme(theme) {
     doc.documentElement.dataset.theme = theme;
     $('theme-toggle').setAttribute('aria-pressed', String(theme === 'dark'));
-    $('theme-toggle').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    doc.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#171719' : '#f6f6f5';
+    $('theme-toggle').title = theme === 'dark' ? 'Light mode' : 'Dark mode';
   }
-  try { setTheme(win.localStorage.getItem(themeKey) === 'light' ? 'light' : 'dark'); } catch { setTheme('dark'); }
+  try { setTheme(win.localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light'); } catch { setTheme('light'); }
   $('theme-toggle').addEventListener('click', () => {
     const next = doc.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     setTheme(next); try { win.localStorage.setItem(themeKey, next); } catch { /* Storage is optional. */ }
@@ -435,12 +434,19 @@ export function startDesk(doc = document, win = window) {
     $('suggestion-list').innerHTML = renderSuggestions(filtered);
     $('suggestion-count').textContent = `${filtered.length} of ${suggestions.length} stocks`;
   }
+  $('overview').addEventListener('click', event => {
+    const link = event.target.closest('a[href="#suggestions"]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    $('stock-search').value = link.dataset.research || '';
+    $('status-filter').value = 'all';
+    filterSuggestions();
+  });
   $('stock-search').addEventListener('input', filterSuggestions);
   $('status-filter').addEventListener('change', filterSuggestions);
   async function refresh() {
     if($('refresh').disabled)return;
     const expanded=[...doc.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent?.split(' · saved ')[0]);
-    $('refresh').disabled = true; $('refresh').textContent = 'Reading files…';
+    $('refresh').disabled = true;
     $('main').setAttribute('aria-busy', 'true');
     $('load-status').textContent = 'Reading public main branch data and local registry…';
     const states = await Promise.all(SOURCES.map(fetchSource));
@@ -453,20 +459,23 @@ export function startDesk(doc = document, win = window) {
         row.marketCapBucket=member.marketCapBucket;row.mappingStatus=member.mappingStatus||(member.instrumentKey?'mapped':'unmapped');}}
     const trades = sim?.trades ?? null, positions = sim?.positions ?? null;
     const ledger = summarizeLedger(trades, positions), coverage = coverageSummary(data['nse-snapshot'], data.universe, suggestions);
-    $('overview').innerHTML = sim?renderOverview(data, suggestions, ledger, coverage):empty('Simulation state unavailable','The new paper ledger could not be read. This is not a zero balance or a successful scan. Check file health.');
+    const range = $('chart-period')?.value, history = investmentHistory(sim);
+    $('overview').innerHTML = sim?renderWorkspaceOverview({sim,suggestions,history},{e,money,decimal,percent,dateTime}):empty('Simulation state unavailable','The new paper ledger could not be read. This is not a zero balance or a successful scan. Check file health.');
+    if (history?.length) bindProfitChart($('overview'), range, history, {money,e});
     $('positions').innerHTML = renderPositions(positions, ledger);
     $('engine-details').innerHTML = renderWorkspaceSystem(sim,{e,money,decimal,percent,dateTime});
     $('results').innerHTML = renderResults(trades, ledger,{experimental:!!sim,performanceHTML:sim?renderPerformanceTracker(sim,{e,money,percent,dateTime}):''})+renderReplayPanel(data['session-replay'],{e,money,decimal,percent,dateTime});
-    $('suggestion-context').textContent = 'Suggestions + simulated picks: saved morning/news research before the open, then Upstox momentum checks every five minutes. Only “Simulated pick” means a fill was recorded. Advisor news is not automatically verified. Scores are rankings, not win probabilities.';
+    $('suggestion-context').textContent = 'Only simulated picks are paper trades. Scores rank setups. News from the AI advisor may be unverified.';
     const failed = states.filter(state => !state.optional&&state.error).length;
     const stale = states.filter(state => !state.optional&&state.data && freshness(sourceTime(state.name, state.data).value).stale).length;
     $('health-summary').textContent = `${failed} unavailable · ${stale} stale / age unknown`;
+    $('source-link').textContent = failed ? 'Source needs attention' : stale ? 'Check source freshness' : 'Sources connected';
     $('health-content').innerHTML = renderHealth(states, coverage);
     $('load-status').textContent = `Saved market observations · ${failed?'Source needs attention':stale?'Check source freshness':'Sources connected'} · 5-minute engine`;
     filterSuggestions(); selectTab(active); route();
     for(const detail of doc.querySelectorAll('details'))if(expanded.includes(detail.querySelector('summary')?.textContent?.split(' · saved ')[0]))detail.open=true;
     $('main').setAttribute('aria-busy', 'false');
-    $('refresh').disabled = false; $('refresh').textContent = 'Refresh files';
+    $('refresh').disabled = false;
   }
   $('refresh').addEventListener('click', refresh);
   route();

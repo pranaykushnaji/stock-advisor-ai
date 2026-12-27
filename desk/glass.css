@@ -1,0 +1,279 @@
+/* Navigation and portfolio share a single reading width. */
+:root {
+  --bg:#171719; --surface:#222225; --subtle:#2c2c30; --text:#f7f7f6;
+  --muted:#babac1; --line:#ffffff1a; --control-line:#ffffff35;
+  --blue:#9abff9; --blue-bg:#22364a; --green:#61dcac; --green-bg:#133b30;
+  --red:#ff92a5; --amber:#ffd79e; --amber-bg:#422d1c; --focus:#6cc7fc;
+  --accent:var(--text); --accent-ink:var(--surface);
+  --glass:#262629cb; --inset:#ffffff18;
+  --pad:clamp(16px,3.5vw,54px);
+  --space:clamp(16px,1.7vw,24px);
+}
+:root[data-theme="light"] {
+  --bg:#f6f6f5; --surface:#fff; --subtle:#f4f4f5; --text:#17171b;
+  --muted:#68696f; --line:#13131b14; --control-line:#17171a32;
+  --blue:#325a99; --blue-bg:#e7efff; --green:#00835c; --green-bg:#daf7ea;
+  --red:#c73652; --amber:#85460c; --amber-bg:#fff0dd; --focus:#146ec2;
+  --accent:var(--text); --accent-ink:var(--surface);
+  --glass:#ffffffc9; --inset:#fff;
+}
+body {
+  background:
+    radial-gradient(ellipse 44% 440px at 13% 290px,#ffad7517,transparent),
+    radial-gradient(ellipse 49% 440px at 88% 280px,#9fc4ef24,transparent),
+    var(--bg);
+}
+h1,h2,h3 {font-family:inherit; letter-spacing:-.04em}
+.shell,.masthead {max-width:calc(1190px + 2 * var(--pad));margin:auto;padding:0 var(--pad)}
+.masthead,.identity,.tabs,.tabs button,.header-actions,.paper-tag,.glass-heading,.glass-heading>*,.home-heading,.scan-info,.home-status,.watch-header,.watch-header a,.home-percentage {
+  display:flex;align-items:center;
+}
+.masthead {min-height:94px;justify-content:space-between;gap:12px}
+.identity {font-size:1.35rem;letter-spacing:-.065em;font-weight:700;gap:9px}
+.identity svg {width:35px;height:36px}
+.tabs,.header-actions {gap:6px}
+.tabs {
+  background:var(--glass);border:1px solid var(--inset);border-radius:40px;
+  padding:4px;box-shadow:0 4px 16px #27211d06,0 1px 3px #27211d08;
+}
+.masthead button {transition:none}
+.tabs button,.header-actions button {
+  font-size:.845rem;letter-spacing:-.015em;gap:7px;justify-content:center;
+  border:0;border-radius:32px;min-height:40px;font-weight:500;background:none;color:var(--muted);
+}
+.masthead button:hover {background:var(--subtle);color:var(--text)}
+.tabs button[aria-selected=true] {background:var(--text);color:var(--surface)}
+.masthead button svg {width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.header-actions button {display:grid;place-items:center;width:40px;padding:0;color:var(--text);background:var(--glass);border:1px solid var(--line)}
+.header-actions button svg {width:18px;height:18px}
+#refresh:disabled svg {animation:turn 1s infinite linear}
+@keyframes turn {to {transform:rotate(1turn)}}
+[data-theme=light] .sun,[data-theme=dark] .moon {display:none}
+.paper-tag {font-size:.8rem;gap:7px;margin-right:9px;font-weight:500}
+.paper-tag::before {content:"";background:#1cb77a;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 4px #1bb78016}
+.home-heading,.scan-info,.home-status,.glass-heading,.watch-header {gap:10px;justify-content:space-between}
+[role=tabpanel] {scroll-margin-top:140px}
+.home-heading,.section-heading {margin:24px 0}
+.home-heading h1,.section-heading h1 {font-size:clamp(1.65rem,2.4vw,2.12rem);letter-spacing:-.05em;margin:0}
+.scan-info,.home-price-note,.watch-panel>p,.investment-panel details p,.investment-panel caption,footer {font-size:.78rem;color:var(--muted)}
+.scan-info {gap:20px}
+.home-status {color:var(--text);gap:6px;min-height:40px}
+.home-status svg {width:16px}
+.home-needs-attention {color:var(--amber);text-decoration:underline;text-underline-offset:4px}
+.home-price-note {margin:16px 0}
+footer {padding:20px 0 26px;flex-wrap:wrap;gap:12px 22px}
+footer a:first-of-type {margin-left:auto}
+footer a:hover,.home-status:hover,.watch-header a:hover {text-decoration:underline;text-underline-offset:4px}
+.portfolio-grid {display:grid;grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);gap:var(--space)}
+.glass-card,.investment-panel,.watch-panel,.panel,.metric,.opportunity-card,.empty {
+  border-radius:26px;border:1px solid var(--inset);
+  background:var(--glass);
+  box-shadow:0 3px 6px #30231804,0 10px 30px #30231806,inset 0 1px var(--inset);
+}
+.glass-card {
+  position:relative;isolation:isolate;overflow:hidden;color:white;
+  min-height:308px;padding:25px clamp(24px,2.4vw,34px) 28px;
+  display:flex;flex-direction:column;
+  text-shadow:0 1px 4px #24131b57,0 1px 11px #23141e32;
+  border-color:#ffffff70;
+  box-shadow:0 12px 25px -15px #58362242,inset 0 1px 1px #ffffff5e;
+}
+.balance {
+  background:
+    radial-gradient(ellipse 72% 64% at 48% 118%,#ffbf39 10%,transparent 92%),
+    radial-gradient(ellipse 72% 65% at -8% 70%,#ff689c 0%,#eb628183 50%,transparent 92%),
+    radial-gradient(ellipse 67% 65% at 0% 115%,#f67833 12%,transparent),
+    radial-gradient(ellipse 54% 84% at 100% 113%,#c2b740,transparent),
+    radial-gradient(ellipse 80% 95% at 93% 48%,#535458,#706c6330 70%,transparent),
+    linear-gradient(159deg,#a3998c,#947871 50%,#c58b52);
+}
+.chart-card {
+  background:
+    radial-gradient(ellipse 72% 80% at 85% 121%,#f2d32c 22%,transparent 90%),
+    radial-gradient(ellipse 64% 75% at 37% 115%,#8ecb90 12%,transparent 76%),
+    radial-gradient(ellipse 80% 75% at 11% 84%,#4e9fb5 5%,transparent 91%),
+    radial-gradient(ellipse 70% 110% at 107% -17%,#d3cfc5 4%,transparent 95%),
+    linear-gradient(145deg,#806954,#807971 38%,#b3996b 85%);
+}
+.glass-card::before,.glass-card::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+}
+.glass-card::before {
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='145' height='145'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.36' d='M0 0h145v145H0z'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;
+}
+.glass-card::after {
+  background:radial-gradient(circle,#fff9 1px,transparent 1.5px) 0 0/7px 7px;
+  mask-image:radial-gradient(ellipse 43% 56% at 100% 0,#000,transparent 98%);
+}
+.glass-heading {min-height:36px}
+.glass-heading>*,.watch-header h2,.investment-panel h2 {
+  font-size:1.2rem;font-weight:500;letter-spacing:-.035em;margin:0;gap:9px;
+}
+.glass-heading .icon {height:21px;width:21px}
+.glass-action,.home-percentage strong {
+  backdrop-filter:blur(15px);background:#241b195c;color:white;border:1px solid #ffffff45;
+  border-radius:32px;display:inline-flex;align-items:center;justify-content:center;
+}
+.glass-action {height:36px;min-width:36px;position:relative}
+.glass-action .icon {transform:rotate(-45deg);width:20px}
+.glass-action select {appearance:none;background:transparent;padding:0 32px 0 15px;border:0;color:inherit;min-height:36px;font-size:.8rem;border-radius:inherit}
+.glass-action option {color:var(--text);background:var(--surface)}
+label.glass-action::after {content:"";position:absolute;right:16px;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);border:solid white;border-width:0 1.5px 1.5px 0;pointer-events:none}
+.glass-heading:hover .glass-action {background:#2018165c}
+.home-amount {font-size:clamp(3.5rem,5.3vw,4.8rem);line-height:1.1;letter-spacing:-.05em;margin:13px 0 10px;overflow-wrap:anywhere;font-weight:500;font-variant-numeric:normal}
+.home-percentage {margin:0 0 25px;font-size:.88rem;gap:10px}
+.home-percentage strong {padding:4px 12px;font-size:.91rem;font-weight:500;letter-spacing:-.02em}
+.home-stats {margin-top:auto;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;border-top:1px solid #ffffff57;padding-top:20px}
+.home-stats dt {color:white;font-size:.84rem}
+.home-stats dd {margin:3px 0 0;font-size:1.65rem;font-weight:500;line-height:1.2;letter-spacing:-.04em}
+.home-stats .icon {margin-left:4px}
+.profit-bars {flex:1;display:flex;align-items:stretch;margin:34px 9px 30px 52px;min-height:148px}
+.plot {position:relative;display:flex;flex:1;isolation:isolate}
+.guide {position:absolute;width:100%;height:1px;background:#ffffff47;z-index:-1}
+.guide span,.bar-date {position:absolute;white-space:nowrap;font-size:.73rem;font-weight:500}
+.guide span {transform:translateY(-50%);right:calc(100% + 12px)}
+.session-bar,.session-bar:hover {
+  background:none;position:relative;border:0;padding:0;min-width:0;flex:1;display:flex;justify-content:center;
+}
+.session-bar::before {
+  content:"";position:absolute;bottom:var(--bottom);height:max(2px,var(--size));width:min(43%,9px);
+  border-radius:20px;background:#fffc;box-shadow:inset 0 0 0 1px #fffb,0 1px 2px #291a0826;
+}
+.bar-date {top:calc(100% + 12px)}
+.bar-tip {
+  display:none;pointer-events:none;position:absolute;white-space:nowrap;bottom:calc(var(--bottom) + var(--size) + 9px);
+  padding:7px 11px;border-radius:10px;font-size:.75rem;background:#232327e6;
+  backdrop-filter:blur(14px);color:#fff;left:50%;transform:translateX(calc(-12% - var(--offset) * .8));
+}
+.session-bar:is(:focus-visible,:focus,:hover) {z-index:2}
+.session-bar:is(:focus,:hover)::before {background:white;box-shadow:0 0 12px #fff}
+.session-bar:is(:focus,:hover) .bar-tip {display:block}
+.plot:has(:hover) .session-bar:focus:not(:hover) .bar-tip {display:none}
+.chart-empty {margin:auto}
+
+.overview-lower {margin-top:var(--space)}
+.investment-panel,.watch-panel {min-width:0;padding:26px clamp(22px,2.4vw,34px) 14px}
+.watch-header h2,.investment-panel h2 {font-size:1.33rem;font-weight:600}
+.watch-header a {gap:5px;font-size:.8rem;font-weight:500;min-height:32px}
+.watch-header .icon {width:16px}
+.watch-panel>p {margin:6px 0 14px}
+.home-pick:hover h3 {text-decoration:underline;text-underline-offset:3px}
+.home-pick {display:flex;gap:13px;align-items:center;padding:10px 0}
+.home-pick+.home-pick,.investment-period+.investment-period,.investment-panel details {border-top:1px solid var(--line)}
+.symbol-mark {border-radius:50%;width:38px;height:38px;font-size:.77rem;letter-spacing:-.025em;background:#dbedff;color:#2366a6;border:none}
+.tone-1 {color:#a65507;background:#ffecd3}
+.tone-2 {color:#6c40aa;background:#eee4ff}
+.tone-3 {color:#037966;background:#d3f5ea}
+.tone-4 {color:#b23858;background:#ffe2eb}
+.pick-name {min-width:0;flex:1}
+.pick-name h3 {font-size:.95rem;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.pick-name p {margin:3px 0 0;font-size:.78rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}
+.home-pick strong {font-weight:500;letter-spacing:-.025em}
+.pick-move {font-size:.86rem;min-width:76px;text-align:right;font-weight:500}
+.investment-panel h2 {margin:3px 0 7px}
+.investment-period {padding:23px 0}
+.investment-period h3,.investment-panel summary {display:flex;align-items:center;gap:10px;letter-spacing:-.02em;font-size:.94rem;font-weight:600}
+.investment-period h3 {margin:0 0 14px;justify-content:space-between}
+.investment-period small,.investment-panel summary span,.investment-period dt {font-size:.8rem;color:var(--muted);font-weight:400;letter-spacing:0}
+.investment-period dl {display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.investment-period dl div+div {padding-left:clamp(16px,2.3vw,34px);border-left:1px solid var(--line)}
+.investment-period dd {margin:3px 0 0;font-size:clamp(1.36rem,1.95vw,1.7rem);font-weight:500;letter-spacing:-.03em;overflow-wrap:anywhere}
+.investment-panel summary {list-style:none;padding:18px 0 8px;flex-wrap:wrap;font-size:.875rem;font-weight:500}
+.investment-panel summary::-webkit-details-marker {display:none}
+.investment-panel summary::after {content:"";margin-left:auto;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.investment-panel [open] summary::after {transform:rotate(225deg)}
+.investment-panel:has([open]) {grid-column:1/-1}
+.overview-lower:has([open]) .watch-panel {grid-column:1/-1}
+.badge {border-radius:24px;padding:5px 10px;font-size:.69rem}
+.section-heading h1 {margin-bottom:8px}
+.metric,.panel,.empty,.opportunity-card {border-radius:20px}
+.opportunity-card.is-picked {border-color:var(--green)}
+.opportunity-card .stock-identity h2 {font-size:.95rem}
+.company-name,.stock-bottom,.signal-score,.opportunity-card summary,.research-proof,.observation-caption {font-size:.74rem}
+.stock-blocker {font-size:.81rem}
+.stock-top {flex-wrap:wrap}
+.section-heading .muted {font-size:.88rem}
+.suggestion-context {font-size:.82rem}
+.section-heading .badge {margin-top:8px}
+.toolbar input,.toolbar select {border-radius:16px}
+@media(max-width:1110px) {
+  .tabs button {padding:8px 11px}
+  .tabs button svg {display:none}
+  .home-stats dt {font-size:.765rem}
+}
+@media(max-width:940px) {
+  .tabs {position:fixed;z-index:50;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,520px);box-shadow:0 6px 32px #13121b20;backdrop-filter:blur(24px) saturate(145%);gap:0;border-radius:26px}
+  .masthead {min-height:68px}
+  .tabs button {flex:1;flex-direction:column;gap:4px;font-size:.68rem;padding:8px 0;min-height:54px;border-radius:22px;line-height:1.2}
+  .tabs button svg {display:block;width:19px;height:19px}
+  .shell {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  html {scroll-padding-bottom:104px}
+  .home-heading {margin:14px 0 18px}
+  .home-stats {grid-template-columns:1.5fr 1fr}
+  .scan-info {gap:10px}
+  .home-pick {gap:8px}
+  .pick-move {min-width:58px}
+  .investment-panel summary span {display:none}
+  .profit-bars {margin-left:40px}
+  .bar-date,.guide span {font-size:.66rem}
+}
+@media(max-width:810px) {
+  .portfolio-grid {grid-template-columns:1fr}
+  .scan-info {flex-direction:column-reverse;align-items:end;gap:0;font-size:.705rem}
+  .home-status {min-height:30px}
+  .glass-card {min-height:260px}
+  .home-stats {grid-template-columns:1.25fr 1fr}
+  .investment-panel summary span {display:inline}
+  footer a:first-of-type {margin:0}
+  footer {font-size:.72rem}
+}
+@media(max-width:580px) {
+  .identity {font-size:1.12rem;gap:6px}
+  .identity svg {width:28px}
+  .paper-tag {font-size:.69rem;margin-right:3px}
+  .header-actions button {width:36px;min-height:36px}
+  .home-heading {flex-wrap:wrap;gap:3px}
+  .home-heading h1 {font-size:1.62rem}
+  .scan-info {width:100%;flex-direction:row;align-items:center;flex-wrap:wrap;gap:0 6px;font-size:.68rem}
+  .home-status {gap:4px}
+  .home-heading {margin:10px 0 12px}
+  .glass-heading>*,.watch-header h2,.investment-panel h2 {font-size:1.09rem}
+  .glass-card {padding:18px 21px 21px;border-radius:22px}
+  .home-amount {font-size:3.6rem;margin:10px 0}
+  .home-percentage {font-size:.79rem;margin:0 0 20px}
+  .home-percentage strong {font-size:.84rem;padding:3px 9px}
+  .home-stats {grid-template-columns:1.46fr 1fr;padding-top:15px;align-items:end}
+  .home-stats dt {font-size:.72rem}
+  .home-stats dd {font-size:1.38rem}
+  .chart-card {min-height:244px}
+  .profit-bars {margin:25px 10px 25px 38px;min-height:125px}
+  .glass-action select {font-size:.74rem}
+  .home-pick strong {font-size:.91rem}
+  .pick-move,.watch-header a {font-size:.76rem}
+  .pick-name h3 {font-size:.86rem}
+  .pick-name p,.watch-panel>p,.investment-period small,.investment-period dt {font-size:.73rem}
+  .symbol-mark {width:32px;height:32px;font-size:.7rem}
+  .investment-panel,.watch-panel {padding:18px 20px 10px;border-radius:22px}
+  .investment-panel summary span {display:none}
+  .investment-period {padding:16px 0}
+  .investment-period h3 {margin-bottom:10px;font-size:.9rem}
+  .investment-period dd {font-size:clamp(1.1rem,5vw,1.4rem)}
+  footer {display:flex;flex-direction:row;align-items:center;justify-content:start}
+  footer>span {width:100%}
+}
+@media(max-width:365px) {
+  .paper-tag {white-space:nowrap;font-size:.62rem}
+  .masthead {gap:4px}
+  .identity {font-size:1rem}
+  .identity svg {width:22px}
+  .header-actions {gap:3px}
+  .tabs {width:98%}
+  .tabs button {font-size:.61rem}
+  .glass-card,.watch-panel,.investment-panel {padding-inline:15px}
+  .scan-info {font-size:.625rem}
+  .home-pick {gap:6px}
+  .home-pick strong {font-size:.82rem}
+  .home-stats dt {font-size:.65rem}
+  .glass-heading>* {font-size:1rem}
+}

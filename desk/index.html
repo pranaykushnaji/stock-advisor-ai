@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0b0e11" />
+    <meta name="theme-color" content="#f6f6f5" />
     <title>StockAdvisor · Signal workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,38 +15,28 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/desk/desk.css?v=20261227-paper" />
-    <script type="module" src="/desk/desk.js?v=20261227-paper"></script>
+    <link rel="stylesheet" href="/desk/desk.css?v=20261228-glass" />
+    <link rel="stylesheet" href="/desk/glass.css?v=20261228-glass" />
+    <script type="module" src="/desk/desk.js?v=20261228-glass"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to workspace</a>
-    <aside class="sidebar">
-      <a class="identity" href="#overview" aria-label="StockAdvisor overview"
-        ><span class="brand-mark" aria-hidden="true"
-          ><svg viewBox="0 0 32 32" fill="none">
-            <path
-              d="m5 22 7-12 5 8 5-10h5L18 25l-6-9-4 6"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /></svg></span
-        ><span class="brand"
-          >stockadvisor<span class="brand-sub">SIGNAL WORKSPACE</span></span
-        ></a
-      >
-      <div class="workspace-switch">
-        <span class="workspace-avatar">P</span
-        ><span
-          >Pranay's workspace<small>Personal · Paper portfolio</small></span
-        >
-      </div>
-      <p class="nav-label">WORKSPACE</p>
+    <header class="masthead">
+      <a class="identity" href="#overview" aria-label="StockAdvisor overview">
+        <svg viewBox="0 0 40 36" aria-hidden="true">
+          <defs>
+            <linearGradient id="sunrise" x1="0" x2=".85" y1="0" y2="1">
+              <stop stop-color="#fa5196"/><stop offset=".5" stop-color="#ff6941"/><stop offset="1" stop-color="#ffa715"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#sunrise)" d="M0 32 7 18h8L8 32zm11 0 11-22h8L19 32zm11 0L37 2h3v10L30 32z"/>
+        </svg>StockAdvisor
+      </a>
       <nav
         class="tabs"
         role="tablist"
         aria-label="Workspace sections"
-        aria-orientation="vertical"
+        aria-orientation="horizontal"
       >
         <button
           type="button"
@@ -61,7 +51,7 @@
             <path
               d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"
             /></svg
-          ><span>Overview</span><kbd>1</kbd>
+          ><span>Overview</span>
         </button>
         <button
           type="button"
@@ -74,7 +64,7 @@
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m3 17 6-6 4 4 8-10 M15 5h6v6" /></svg
-          ><span>Suggestions</span><span class="nav-dot"></span>
+          ><span>Suggestions</span>
         </button>
         <button
           type="button"
@@ -106,37 +96,22 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg><span>System</span>
         </button>
       </nav>
-      <div class="sidebar-bottom">
-        <div class="paper-mode">
-          <span class="paper-icon">P</span>
-          <div>
-            <strong>Paper mode</strong>
-            <p>No real broker orders</p>
-          </div>
-          <span class="mode-dot"></span>
-        </div>
-        <a class="legacy-link" href="/legacy">Open legacy workspace ↗</a>
+      <div class="header-actions">
+        <span class="paper-tag">Paper trading</span>
+        <button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="moon" d="M21 13a9 9 0 1 1-10-10 8 8 0 0 0 10 10Z"/>
+            <path class="sun" d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M20 20l-1.6-1.6M4 20l1.6-1.6M20 4l-1.6 1.6"/>
+          </svg>
+        </button>
+        <button id="refresh" type="button" aria-label="Refresh saved data" title="Refresh saved data">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M4 9a8.4 8.4 0 0 1 15.5 0M20 15a8.4 8.4 0 0 1-15.5 0"/></svg>
+        </button>
       </div>
-    </aside>
+    </header>
     <div class="workspace">
-      <header class="header">
-        <div class="breadcrumb">
-          <span>Workspace</span><span>/</span
-          ><strong id="page-label">Overview</strong>
-        </div>
-        <div class="header-actions">
-          <span class="paper-tag"><i></i>PAPER TRADING</span
-          ><button id="theme-toggle" type="button" aria-pressed="true">
-            Light mode</button
-          ><button id="refresh" type="button">Refresh</button>
-        </div>
-      </header>
       <div class="shell">
-        <div class="load-strip">
-          <span id="load-status" role="status" aria-live="polite"
-            >Connecting to saved market observations…</span
-          ><a href="#system-health">System status ↗</a>
-        </div>
+        <span class="sr-only" id="load-status" role="status" aria-live="polite">Connecting to saved market observations…</span>
         <main id="main" tabindex="-1" aria-busy="true">
           <section
             id="overview"
@@ -155,10 +130,9 @@
           >
             <div class="section-heading workspace-heading">
               <div>
-                <p class="eyebrow">YOUR OPPORTUNITY RADAR</p>
-                <h1>Signals. <span>Not noise.</span></h1>
+                <h1>Suggestions</h1>
                 <p class="muted">
-                  The research, the setup, and exactly what's holding it back.
+                  Research, price action and entry checks for each stock.
                 </p>
               </div>
               <span id="suggestion-count" class="badge">Connecting</span>
@@ -169,7 +143,7 @@
                 ><input
                   id="stock-search"
                   type="search"
-                  placeholder="Search symbol or company…"
+                  placeholder="Search stocks…"
                   autocomplete="off"
                 />
               </div>
@@ -203,7 +177,7 @@
             <div class="empty">Reading paper results…</div>
           </section>
           <section id="system" role="tabpanel" aria-labelledby="tab-system" hidden>
-            <div class="section-heading"><div><p class="eyebrow">BEHIND THE SCENES</p><h1>System & strategy</h1><p class="muted">Scan activity, safeguards and source health.</p></div></div>
+            <div class="section-heading"><div><h1>System & strategy</h1><p class="muted">Scan activity, safeguards and source health.</p></div></div>
             <div id="engine-details"></div>
         <section class="panel health-panel" aria-labelledby="health-heading">
           <details id="system-health">
@@ -223,10 +197,9 @@
           </section>
         </main>
         <footer>
-          <span
-            ><span class="footer-dot"></span>Research-led. Risk-aware. Paper
-            only.</span
-          ><span>Sampled prices ≠ guaranteed fills. All times IST.</span>
+          <span>Paper only · No broker orders · All times IST</span>
+          <a href="#system-health" id="source-link">Data sources</a>
+          <a href="/legacy">Legacy workspace ↗</a>
         </footer>
         <noscript
           ><p class="notice">

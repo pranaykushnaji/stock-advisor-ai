@@ -1,4 +1,5 @@
-import {renderInvestments} from './investment-history.js';
+import {renderInvestments,investmentHistory} from './investment-history.js?v=20261228-glass';
+import {profitBars} from './profit-chart.js?v=20261228-glass';
 // Lightweight, data-honest presentation. No synthetic charts, probabilities or orders.
 import {performanceSummary,positionReturnPct,tradeNetReturnPct,excludedFromPerformance} from './performance.js';
 import {RELEASE_SIM_CONFIG as SIM_CONFIG} from '../research/paper-policy.js';
@@ -69,7 +70,7 @@ export function renderSignalCards(
       <div class="stock-price"><strong>${e(money(row.price))}</strong><span class="${safeClass(row.sessionChangePct)}">${Number.isFinite(row.sessionChangePct) ? e(percent(row.sessionChangePct)) + " · " + e(row.sessionDate || "saved session") : "Saved observation"}</span></div>
       ${picked ? `<p class="signal-return"><strong class="${safeClass(row.entryReturnPct)}">${e(percent(row.entryReturnPct))}</strong> ${row.closedPick ? 'net since entry · closed' : 'since entry · before costs'}${row.shares ? ` · 1 entry, ${e(row.shares)} shares` : ''}</p>` : Number.isFinite(row.sinceFirstSeenPct) ? `<p class="signal-return"><strong class="${safeClass(row.sinceFirstSeenPct)}">${e(percent(row.sinceFirstSeenPct))}</strong> since first suggestion · not a trade</p>` : ''}
       <div class="signal-score"><span>Discovery score <strong>${score === null ? "—" : e(decimal(score))}<small>/100</small></strong></span><div class="score-track"><span style="width:${score ?? 0}%"></span></div></div>
-      <p class="stock-blocker">${picked ? icon("shield") : icon("clock")}<span>${e(row.currentReason)}</span></p>
+      <p class="stock-blocker">${picked ? icon("shield") : icon("clock")}<span>${e(row.paper && !picked ? row.reasons?.[0] || row.currentReason : row.currentReason)}</span></p>
       <div class="stock-bottom"><span>${e(row.sector || "Sector unavailable")}</span><span>${e(shortTime(row.priceAt || row.chosenAt))} IST</span></div>
       ${!compact ? `<div class="research-proof"><span class="proof-dot ${row.verification === "VERIFIED" ? "verified" : ""}"></span>${e(row.verification === "VERIFIED" ? "Verified event + technical checks" : row.research ? "Advisor research · not verified" : "Price + volume research")}</div>${sparkline(row.observations, { e, label: "Prices since first recorded suggestion" })}<div class="observation-caption">${Number.isFinite(row.sinceFirstSeenPct) ? `Since first recorded suggestion: <span class="${safeClass(row.sinceFirstSeenPct)}">${e(percent(row.sinceFirstSeenPct))}</span> · not trade P&L` : "Price history starts with recorded scans; no returns assumed."}</div>${details(row)}` : ""}
     </article>`;
@@ -82,7 +83,7 @@ export function renderPerformanceTracker(sim, {e,money,percent,dateTime}) {
   if(!p)return '';
   const metric=(title,value,note)=>`<div class="metric"><dl><dt>${e(title)}</dt><dd class="${safeClass(value)}">${e(percent(value))}</dd></dl><p>${e(note)}</p></div>`;
   const olderMarks=(sim.positions||[]).filter(r=>!Number.isFinite(Date.parse(r.lastPriceUpdate))||Date.parse(sim.updatedAt)-Date.parse(r.lastPriceUpdate)>90000);
-  return `<section class="return-tracker" aria-label="Percentage gain tracker"><div class="section-row"><div><p class="eyebrow">RETURNS, NOT JUST PRICE MOVES</p><h2>Percentage gain tracker</h2></div><span class="badge">AFTER ESTIMATED COSTS</span></div>
+  return `<section class="return-tracker" aria-label="Percentage gain tracker"><div class="section-row"><div><h2>Percentage gain tracker</h2></div><span class="badge">AFTER ESTIMATED COSTS</span></div>
     ${p.duplicateCount||p.duplicateOpenTickers?'<p class="notice warning">Duplicate ledger entries detected. Account percentage returns are unavailable pending reconciliation.</p>':''}
     <div class="metrics return-metrics">${metric('Avg profit per closed stock',p.averageClosedStockPct,`${p.closedStocks} unique closed stocks · equal weight per stock`)}${metric('Profit / capital invested',p.deployedReturnPct,`${money(p.accountPnl)} marked P&L / ${money(p.deployedCapital)} deployed`)}${metric('Portfolio / contributions',p.accountReturnPct,`${money(p.accountPnl)} marked P&L / ${money(sim.contributions)} funded`)}</div>
     ${olderMarks.length?`<p class="notice warning">Older marks: ${e(olderMarks.map(r=>r.ticker).join(', '))}. Saved prices are more than 90 seconds older than the last scan, or lack a timestamp. Account returns are marked estimates, not a fresh executable valuation.</p>`:''}
@@ -96,7 +97,7 @@ function overviewStatus(sim) {
   return {blocked,label:blocked?'Entries paused':!Number.isFinite(age)?'Awaiting scan':age>7*60000?(outside?'Outside scan window':'Scan overdue'):'Scanning'};
 }
 
-export function renderWorkspaceOverview({sim,suggestions}, f) {
+export function renderWorkspaceOverview({sim,suggestions,history=investmentHistory(sim)}, f) {
   const {e,money,percent,dateTime}=f, p=performanceSummary(sim),status=overviewStatus(sim);
   const session=new Date((Date.parse(sim.updatedAt)||Date.now())+19800000).toISOString().slice(0,10);
   const records=[...(sim.positions||[]),...(sim.trades||[])].filter(r=>{
@@ -115,23 +116,62 @@ export function renderWorkspaceOverview({sim,suggestions}, f) {
     ?Math.round((p.accountPnl-p.closedNet)*100):0;
   const olderMarks=(sim.positions||[]).filter(r=>!Number.isFinite(Date.parse(r.lastPriceUpdate))||Date.parse(sim.updatedAt)-Date.parse(r.lastPriceUpdate)>90000);
   const invalid=!p||p.accountPnl===null||p.duplicateCount||p.duplicateOpenTickers;
-  return '<div class="section-heading home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>At a glance.</h1></div><a href="#system" class="home-status '+(status.blocked||status.label==='Scan overdue'?'home-needs-attention':'')+'">'+icon('pulse')+e(status.label)+'</a></div>'+
-    (status.blocked?'<p class="notice warning" role="status">New entries paused: '+e(status.blocked)+'. <a href="#system">Check system →</a></p>':'')+
-    (invalid?'<p class="notice warning">Return unavailable: the saved account needs a data check. <a href="#system">Review data →</a></p>':'')+
-    '<section class="home-performance" aria-label="Paper portfolio summary"><div class="home-return"><p class="eyebrow">TOTAL RETURN · PAPER</p><div class="home-amount '+safeClass(p?.accountPnl)+'">'+e(money(p?.accountPnl))+'</div><p class="home-percentage"><strong class="'+safeClass(p?.deployedReturnPct)+'">'+e(percent(p?.deployedReturnPct))+'</strong><span>on invested capital</span></p><p class="home-valuation-note">Includes saved open gains. Future exit costs are not deducted.</p></div>'+
-    '<dl class="home-stats"><div><dt>Avg. profit per closed stock</dt><dd class="'+safeClass(p?.averageClosedStockPct)+'">'+e(percent(p?.averageClosedStockPct))+'</dd></div><div><dt>Open positions</dt><dd><a href="#positions">'+e((sim.positions||[]).length)+icon('arrow')+'</a></dd></div></dl>'+
-    '<div class="home-performance-footer"><span>Saved '+e(dateTime(sim.updatedAt))+'</span><a href="#results">View performance '+icon('arrow')+'</a></div></section>'+
-    (olderMarks.length?'<p class="home-price-note">'+e(olderMarks.length)+' position'+(olderMarks.length===1?' uses':'s use')+' an older saved price. <a href="#results">Price details →</a></p>':'')+
-    (pending.length?'<p class="notice warning" role="status">Pending paper exits for '+e(pending.join(', '))+'. Waiting for fresh executable bids.</p>':'')+
-    renderInvestments(sim,f)+
-    (flatDelta?'<p class="home-price-note">Account return and closed-trade profit differ by '+e(money(Math.abs(flatDelta)/100))+(Math.abs(flatDelta)===1?' due to rounding in the original ledger.':' in the saved ledger. Review the account totals.')+'</p>':'')+
-    '<div class="section-row home-picks-heading"><div><h2>'+(watching?'Watching, not bought':'Latest picks')+'</h2></div><a class="text-link" href="'+(watching?'#suggestions':'#positions')+'">'+(watching?'All suggestions':'All positions')+' '+icon('arrow')+'</a></div>'+
-    (rows.length?'<div class="home-picks">'+rows.map(row=>{
-      const closed=!watching&&!!row.exitAt, value=watching?row.price:closed?row.exitPrice:row.currentPrice;
-      const gain=watching?row.sinceFirstSeenPct:closed?tradeNetReturnPct(row):positionReturnPct(row);
-      const destination=watching?'#suggestions':closed?'#results':'#positions';
-      return '<article class="home-pick"><div class="home-pick-header">'+symbolMark(row.ticker,e)+'<div><h3>'+e(row.ticker)+'</h3><p>'+e(row.fullName||row.name||row.ticker)+'</p></div><span class="home-pick-label">'+(watching?'Watch':closed?'Closed':'Open')+'</span></div><div class="home-pick-value"><strong>'+e(money(value))+'</strong><span class="'+safeClass(gain)+'">'+e(percent(gain))+'</span></div><p class="home-pick-basis">'+(watching?'Since first suggestion · not trade P&L':closed?'Since entry · after estimated costs':'Since entry · before costs')+'</p><div class="home-pick-footer"><span>'+(watching?'Not a purchase':'Entry '+e(shortTime(row.addedAt||row.entryAt))+' IST')+'</span><a href="'+destination+'" aria-label="'+e('View '+row.ticker+(watching?' research':closed?' result':' position'))+'">View '+icon('arrow')+'</a></div></article>';
-    }).join('')+'</div>':'<div class="empty"><h3>No picks yet</h3><p>New suggestions will appear after a saved scan.</p><a class="text-link" href="#suggestions">View suggestions →</a></div>');
+  const label = watching ? 'Watchlist' : 'Latest picks';
+  const rounding = flatDelta ? `<p class="home-price-note">Account return and closed-trade profit differ by ${e(money(Math.abs(flatDelta)/100))}${Math.abs(flatDelta)===1?' due to rounding in the original ledger.':' in the saved ledger. Review the account totals.'}</p>` : '';
+  const picks = rows.map(row => {
+    const closed = !watching && !!row.exitAt;
+    const value = watching ? row.price : closed ? row.exitPrice : row.currentPrice;
+    const gain = watching ? row.sinceFirstSeenPct : closed ? tradeNetReturnPct(row) : positionReturnPct(row);
+    const basis = watching ? row.fullName || row.name || row.ticker :
+      (closed ? 'Closed · after costs' : 'Open · before costs') + ' · Entry ' + shortTime(row.addedAt || row.entryAt) + ' IST';
+    const destination = watching ? '#suggestions' : closed ? '#results' : '#positions';
+    return `<a class="home-pick" href="${destination}" ${watching ? 'data-research="'+e(row.ticker)+'"' : ''}>
+      ${symbolMark(row.ticker,e)}
+      <div class="pick-name"><h3>${e(row.ticker)}</h3><p title="${e(basis)}">${e(basis)}</p></div>
+      <strong>${e(money(value))}</strong><span class="pick-move ${safeClass(gain)}">${e(percent(gain))}</span>
+    </a>`;
+  }).join('');
+  const periods = [10,20].filter(n=>history?.length>n).map(n=>`<option value="${n}">${n} sessions</option>`).join('');
+  return `<div class="home-heading">
+      <h1>Portfolio overview</h1>
+      <div class="scan-info"><span>Saved ${e(dateTime(sim.updatedAt))}</span>
+        <a href="#system" class="home-status ${status.blocked||status.label==='Scan overdue'?'home-needs-attention':''}">${icon('pulse')}${e(status.label)}</a>
+      </div>
+    </div>
+    ${status.blocked?`<p class="notice warning" role="status">New entries paused: ${e(status.blocked)}. <a href="#system">Check system →</a></p>`:''}
+    ${invalid?'<p class="notice warning">Return unavailable: the saved account needs a data check. <a href="#system">Review data →</a></p>':''}
+    <section class="portfolio-grid" aria-label="Paper portfolio summary">
+      <div class="glass-card balance">
+        <a class="glass-heading" href="#results" aria-label="Total return · View performance">
+          <span>${icon('wallet')} Total return <span class="sr-only">· Paper</span></span><span class="glass-action">${icon('arrow')}</span>
+        </a>
+        <div class="home-amount">${e(money(p?.accountPnl))}</div>
+        <p class="home-percentage"><strong>${p?.deployedReturnPct>0?'↗ ':p?.deployedReturnPct<0?'↘ ':''}${e(percent(p?.deployedReturnPct))}</strong> on invested capital</p>
+        <dl class="home-stats">
+          <div><dt>Avg. profit per closed stock</dt><dd>${e(percent(p?.averageClosedStockPct))}</dd></div>
+          <div><dt>Open positions</dt><dd><a href="#positions">${e((sim.positions||[]).length)} ${icon('arrow')}</a></dd></div>
+        </dl>
+      </div>
+      <div class="glass-card chart-card">
+        <div class="glass-heading"><h2 title="Cumulative realized profit and loss after estimated fees">${icon('chart')} Realized P&amp;L</h2>
+          ${periods?`<label class="glass-action"><select id="chart-period" aria-label="Chart range in trading sessions"><option value="all">All sessions</option>${periods}</select></label>`:''}
+        </div>
+        <div class="profit-bars">${profitBars(history,f)}</div>
+      </div>
+    </section>
+    ${olderMarks.length?`<p class="home-price-note">${e(olderMarks.length)} position${olderMarks.length===1?' uses':'s use'} an older saved price. <a href="#results">Price details →</a></p>`:''}
+    ${pending.length?`<p class="notice warning" role="status">Pending paper exits for ${e(pending.join(', '))}. Waiting for fresh executable bids.</p>`:''}
+    <div class="portfolio-grid overview-lower">
+      ${renderInvestments(sim,f,history)}
+      <section class="watch-panel">
+        <div class="watch-header"><h2>${label}</h2>
+          <a href="${watching?'#suggestions':'#positions'}">${watching?'All suggestions':'All positions'} ${icon('arrow')}</a>
+        </div>
+        <p>${watching?'Watching, not bought · Change since first suggestion':'Change since entry · Current session'}${watching?'<span class="sr-only">, not trade P&L</span>':''}</p>
+        ${picks || '<div class="empty">New suggestions will appear after a saved scan.</div>'}
+      </section>
+    </div>
+    ${rounding}`;
 }
 
 export function renderWorkspaceSystem(sim,f) {
