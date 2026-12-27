@@ -202,3 +202,20 @@ test('official NSE .in archive URLs survive normalization while lookalike hosts 
   assert.equal(filingURL(archive.replace('https:','http:')),null);
   assert.equal(filingURL(archive.replace('.in/','.in:8080/')),null);
 });
+
+test('numbered evidence must come from the cited filing and a valid source passage',async()=>{
+  const queue=filingQueue({members,announcements:[rows[0],{...rows[0],filingId:'other',subject:'Second government order'}],date,now});
+  const run=id=>classifyFilings(queue,{key:'test',now:()=>now,classify:async(symbol,articles)=>{
+    assert.equal(articles[0].passages[0].text,announcement.desc);
+    return {...await classify(symbol),supporting_passage_id:id,supporting_quote:'untrusted generated text'};
+  }});
+  assert.equal((await run('1-1')).events[0].terms.evidenceQuote,announcement.desc);
+  for(const id of ['1-50','2-1','0-1','__proto__',{}])assert.equal((await run(id)).unsupported,1);
+});
+
+test('a cited tax demand cannot be classified as a new government contract',async()=>{
+  const queue=filingQueue({members,announcements:[{...rows[0],subject:'Tax demand and penalty under government order'}],date,now});
+  const result=await classifyFilings(queue,{key:'test',now:()=>now,classify:async symbol=>({
+    ...await classify(symbol),supporting_passage_id:'1-1'})});
+  assert.equal(result.unsupported,1);assert.equal(result.events.length,0);
+});

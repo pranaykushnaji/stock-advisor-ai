@@ -85,13 +85,13 @@ export async function runWatchdog({at=new Date(),env=process.env,fetchImpl=fetch
     log(JSON.stringify({research:research.status,status:research.data?.status,writes:research.data?.writes,
       candidates:c?.filingCandidates,linked:c?.linkedCandidates,excerpts:c?.excerpts,attempted:c?.attempted,
       failed:c?.unavailable,failures:c?.failures,abstained:c?.abstained,unsupported:c?.unsupported,missingLink:c?.missingLink,
-      positive:c?.verifiedPositive,adverse:c?.adverse}));
+      positive:c?.verifiedPositive,adverse:c?.adverse,events:research.data?.events,usable:research.data?.usable}));
     const scanOk=market.ok&&s?.status==='ready'&&s.mode==='experimental-paper-only'&&s.ordersExecuted===0&&
       s.dailyInvestment===null&&s.quotesRequested>0&&s.quotesReceived===s.quotesRequested&&
       s.pipeline?.safetyReady&&s.pipeline.timestamped>0&&s.candleAccess?.historicalDaily>0;
     const aiOk=research.ok&&research.data?.status==='checked'&&research.data.paperTrading===true&&
       research.data.ordersExecuted===0&&research.data.writes===0&&c?.linkedCandidates>0&&
-      c.attempted>0&&c.unavailable===0;
+      c.attempted>0&&c.unavailable===0&&research.data.events===research.data.usable;
     if(!scanOk||!aiOk)log('::error::Paper pipeline check incomplete. Check quote and filing summaries.');
     return scanOk&&aiOk?0:1;
   }

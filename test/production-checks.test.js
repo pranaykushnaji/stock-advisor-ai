@@ -35,13 +35,13 @@ test('paper verification never persists classification results',async()=>{
     read:async path=>path.includes('snapshot')?snapshot:{positions:[]},
     classify:async()=>({direction:'bullish',catalyst_type:'government order',confidence:95,impact_score:9,
       supporting_quote:'Government order',evidence_article_ids:[1]}),save:async()=>assert.fail()});
-  assert.equal(result.events,1);assert.equal(result.writes,0);assert.equal(result.coverage.linkedCandidates,1);
+  assert.equal(result.events,1);assert.equal(result.usable,1);assert.equal(result.writes,0);assert.equal(result.coverage.linkedCandidates,1);
 });
 
 test('full production check validates paper flags, fees, data availability and zero writes',async()=>{
   const scan={status:'ready',mode:'experimental-paper-only',ordersExecuted:0,dailyInvestment:null,quotesRequested:4,
     quotesReceived:4,pipeline:{safetyReady:true,timestamped:4},candleAccess:{historicalDaily:60}};
-  const research={status:'checked',paperTrading:true,ordersExecuted:0,writes:0,coverage:{attempted:2,unavailable:0,linkedCandidates:2}};
+  const research={events:1,usable:1,status:'checked',paperTrading:true,ordersExecuted:0,writes:0,coverage:{attempted:2,unavailable:0,linkedCandidates:2}};
   const opts={env:{PAPER_WATCHDOG_SECRET:'backup',CHECK_PIPELINE:'true'},log:()=>{},
     fetchImpl:async (url,options)=>{
       assert.equal(options.headers.Authorization,'Bearer backup');

@@ -1,6 +1,7 @@
 import {classifyFilings,eventMemory,filingQueue} from './_filing-research.js';
 import {nowIST} from './_market-calendar.js';
 import {loadLiveRegistry} from './_live-registry.js';
+import {savedResearchContext} from './_paper-research-context.js';
 import {readSimulationJson} from './_paper-simulation-handler.js';
 
 export async function morningResearch({env=process.env,now=()=>new Date(),registry=loadLiveRegistry,
@@ -25,8 +26,12 @@ export async function morningResearch({env=process.env,now=()=>new Date(),regist
   const build=previous=>({date,builtAt,watch,coverage,...eventMemory(previous,events,Date.parse(builtAt))});
   if(diagnostic){
     const study=build(null);
+    const context=savedResearchContext({watchlist:study},now(),[
+      ...members,...account.positions.map(p=>({...p,marketCapBucket:'mid'}))
+    ]);
+    const usable=Object.values(context.researchBySymbol).filter(r=>r.verified||r.negative).length;
     return {status:'checked',paperTrading:true,ordersExecuted:0,writes:0,
-      events:study.events.length,coverage:study.coverage};
+      events:study.events.length,usable,coverage:study.coverage};
   }
   const written=await save(build);
   if(!written)throw Error('Unable to save morning research');

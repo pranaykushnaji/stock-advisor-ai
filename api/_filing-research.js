@@ -92,13 +92,46 @@ export function croreAmount(value){
   return n>0&&Number.isFinite(n)?n*(/^l/i.test(m[2])?.01:1):null;
 }
 
+// Preserve exact source text. Passage IDs are scoped to one article in this
+// request, and are resolved only against articles cited for this event.
+function filingPassages(row,articleId){
+  const parts=[];
+  for(let text of [row.subject,row.excerpt].filter(Boolean)){
+    while(text.length>260){
+      const window=text.slice(0,260);
+      const sentence=window.lastIndexOf('. ')+1;
+      const end=sentence>=120?sentence:window.lastIndexOf(' ');
+      if(end<=0)break;
+      parts.push(text.slice(0,end));text=text.slice(end).trimStart();
+    }
+    if(text&&text.length<=260)parts.push(text);
+  }
+  return parts.map((text,i)=>({id:articleId+'-'+(i+1),text}));
+}
+
+function supportingEvidence(response,scored,articles){
+  const id=response.supporting_passage_id;
+  for(const {articleId} of scored.evidence){
+    const a=articles[articleId-1];
+    if(id!=null){
+      const passage=a.passages.find(p=>p.id===id);
+      if(passage)return {evidenceQuote:passage.text,passageId:id,evidenceArticle:articleId};
+    }else if(typeof response.supporting_quote==='string'){
+      const quote=response.supporting_quote.trim();
+      if(quote.length>=6&&a.passages.some(p=>p.text.includes(quote)))
+        return {evidenceQuote:quote.slice(0,260),evidenceArticle:articleId};
+    }
+  }
+  return null;
+}
+
 export async function classifyFilings(queue,{key,limit=8,classify=classifyCatalyst,now=Date.now}={}){
   const selected=queue.slice(0,limit),outcomes=[];
   if(!key)return {events:[],attempted:0,unavailable:selected.length,reason:'classifier unavailable'};
   // Three bounded batches keep the existing model budget under the cron deadline.
   for(let i=0;i<selected.length;i+=3){
     const batch=await Promise.all(selected.slice(i,i+3).map(async([symbol,rows])=>{
-      const articles=rows.slice(0,10).map(r=>({title:'[OFFICIAL NSE FILING] '+r.subject,
+      const articles=rows.slice(0,10).map((r,index)=>({passages:filingPassages(r,index+1),title:'[OFFICIAL NSE FILING] '+r.subject,
         excerpt:r.excerpt||'',url:r.url,publishedAt:r.ms,source:'nse-filing'}));
       try{
         const diagnostics={};
@@ -111,9 +144,18 @@ export async function classifyFilings(queue,{key,limit=8,classify=classifyCataly
         const eventId=[...new Set(sources.map(r=>r.filingId))].sort().join(';');
         const sourceText=sources.map(s=>[s.subject,s.excerpt].filter(Boolean).join(' '));
         const extract=k=>typeof response[k]==='string'&&response[k].trim()&&sourceText.some(text=>text.includes(response[k]))?response[k].slice(0,160):null;
-        const terms={amount:extract('order_value'),guidance:extract('guidance'),effectiveDate:extract('effective_date'),
-          evidenceQuote:extract('supporting_quote'),uncertainty:String(response.uncertainty||'').slice(0,160)};
-        if(!terms.evidenceQuote||(!scored.negative&&String(response.direction).toLowerCase()!=='bullish'))
+        const proof=supportingEvidence(response,scored,articles);
+        if(!proof)return {unsupported:true};
+        const terms={...proof,amount:extract('order_value'),guidance:extract('guidance'),effectiveDate:extract('effective_date'),
+          uncertainty:String(response.uncertainty||'').slice(0,160)};
+        if(!scored.negative&&String(response.direction).toLowerCase().trim()!=='bullish')
+          return {unsupported:true};
+        if(['government order','large contract','contract win'].includes(scored.type)&&
+          (!/award|contract|purchase order|work order|government order|bagging|supply order/i.test(terms.evidenceQuote)||
+           /tax demand|penalty|adjudication|show cause|cancellation/i.test(terms.evidenceQuote)))
+          return {unsupported:true};
+        if(scored.type==='sebi action'&&(!/SEBI/i.test(terms.evidenceQuote)||
+          !/penalty|sanction|fine|barred|prohibit|show cause|enforcement|investigation/i.test(terms.evidenceQuote)))
           return {unsupported:true};
         if(scored.type==='earnings beat'&&!/consensus|estimat|expectation|forecast/i.test(terms.evidenceQuote))
           return {unsupported:true};
