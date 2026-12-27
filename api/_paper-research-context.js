@@ -6,6 +6,7 @@ export function verifiedResearchEvent(c, nowMs) {
   if (!c || c.verification !== 'VERIFIED' || c.evidenceVersion !== 2) return false;
   // firstSeenMs is the original evidence time in the persisted catalyst schema. Never
   // refresh an old event from the watchlist build time or lastConfirmedMs alone.
+  if(c.classifiedAt&&(!recent(c.classifiedAt,nowMs,72)||stamp(c.classifiedAt)<stamp(c.eventPublishedAt)))return false;
   if (!recent(c.eventPublishedAt ?? c.firstSeenMs, nowMs, 72)) return false;
   const evidence=Array.isArray(c.evidence)?c.evidence:[];
   if(evidence.some(e=>['nse-filing','bse-filing'].includes(e.publisher)&&e.title))return true;
@@ -27,15 +28,20 @@ export function savedResearchContext({watchlist={},intel={},memory={}}={}, at, m
     const verified=!advisor&&verifiedResearchEvent(c,now);
     const negative=verified&&c.negative===true;
     if(negative)negativeSymbols.push(symbol);
-    const usable=verified&&!negative&&(c.hasCatalyst===true||(c.stars>=3&&c.impactClass?.endsWith('+')));
+    const usable=verified&&!negative&&(c.hasCatalyst===true||(c.hasCatalyst==null&&c.stars>=3&&c.impactClass?.endsWith('+')));
     const row={source,observedAt,verified:usable,negative,type:text(c.type||c.eventType)||'research watch',
-      summary:text(c.summary),eventPublishedAt:c.eventPublishedAt??c.firstSeenMs??null,
+      eventId:c.eventId,classifiedAt:c.classifiedAt,ingestedAt:c.ingestedAt,terms:c.terms,
+      evidence:verified?c.evidence:undefined,summary:text(c.summary),eventPublishedAt:c.eventPublishedAt??c.firstSeenMs??null,
       verification:verified?'VERIFIED':'ADVISOR / UNVERIFIED'};
-    if(!bySymbol[symbol]||usable||negative)bySymbol[symbol]=row;
+    const prev=bySymbol[symbol];
+    if(!prev||negative||(!prev.negative&&usable&&(!prev.verified||stamp(row.eventPublishedAt)>=stamp(prev.eventPublishedAt))))bySymbol[symbol]=row;
   }
   for(const [symbol,c] of Object.entries(memory.catalysts||{})){
     const event=c.catalyst||c;
     if(verifiedResearchEvent(event,now))add(symbol,event,'verified catalyst memory',new Date(stamp(event.eventPublishedAt??event.firstSeenMs)).toISOString());
+  }
+  for(const event of watchlist.events||[]){
+    if(verifiedResearchEvent(event,now))add(event.symbol,event,'verified filing',event.classifiedAt);
   }
   if(watchlist.date===date&&recent(watchlist.builtAt,now,12)){
     for(const w of watchlist.watch||[])add(w.ticker,w.catalyst||{},'morning research',watchlist.builtAt);

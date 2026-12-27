@@ -7,7 +7,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { NseIndia } from 'stock-nse-india';
-import { parseNseDateMs } from '../api/_nse-date.js';
+import {parseNseDateMs} from '../api/_nse-date.js';
+import {nowIST,previousSession} from '../api/_market-calendar.js';
+import {normalizeFilings,filingQueue} from '../api/_filing-research.js';
+import {filingExcerpt} from './filing-excerpts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -158,49 +161,49 @@ function toNum(v) {
     snapshot.data.shortDeals = (bulk.data?.SHORT_DEALS_DATA || []).slice(0, 20);
   }
 
-  // 3b. ASM/GSM surveillance list — best-effort. Stocks under Additional/Graded Surveillance
-  //     are operator-prone; the pick filter hard-rejects them. If the endpoint shape changes
-  //     or NSE blocks it, this just stays empty and the filter simply skips the surveillance
-  //     check (graceful). Symbols are collected from whatever nested arrays are present.
+  // Missing surveillance blocks new paper entries. A malformed response
+  // cannot be treated as evidence that the surveillance list is empty.
   const asm = await tryFetch('ASM list', () => n.getDataByEndpoint('/api/reportASM'));
-  snapshot.diag.surveillance = asm.ok;
-  if (asm.ok) {
+  const lists=[asm.data?.longterm?.data,asm.data?.shortterm?.data,asm.data?.data];
+  snapshot.diag.surveillance=asm.ok&&lists.some(Array.isArray);
+  if (snapshot.diag.surveillance) {
     const syms = [];
     const pull = (arr) => { for (const x of (arr || [])) { const s = x?.symbol || x?.SYMBOL; if (s) syms.push(String(s).toUpperCase().trim()); } };
-    pull(asm.data?.longterm?.data);
-    pull(asm.data?.shortterm?.data);
-    pull(asm.data?.data);
+    lists.filter(Array.isArray).forEach(pull);
+    if(!syms.length)snapshot.diag.surveillance=false;
     snapshot.data.surveillance = [...new Set(syms)];
   }
 
-  // 3c. Corporate announcements (official filings) — the AUTHORITATIVE catalyst source for
-  //     Indian stocks. Fetched from GitHub's unblocked IP (Vercel/global news APIs barely
-  //     cover Indian mid/small-caps). Keep the last ~72h; the catalyst engine treats a fresh
-  //     filing as a VERIFIED catalyst and lets the LLM classify the filing subject.
-  // Pull the full trailing 3-day window (NSE wants DD-MM-YYYY) so we capture ALL recent
-  // filings, not just the latest ~20 the default call returns.
-  const _pad = (x) => String(x).padStart(2, '0');
-  const _fmt = (d) => `${_pad(d.getDate())}-${_pad(d.getMonth() + 1)}-${d.getFullYear()}`;
-  const annEndpoint = `/api/corporate-announcements?index=equities&from_date=${_fmt(new Date(Date.now() - 3 * 86400000))}&to_date=${_fmt(new Date())}`;
-  const ann = await tryFetch('announcements', () => n.getDataByEndpoint(annEndpoint));
-  snapshot.diag.announcements = ann.ok;
-  if (ann.ok) {
-    const list = Array.isArray(ann.data) ? ann.data : (ann.data?.data || []);
-    const cutoff = Date.now() - 72 * 3600 * 1000;
-    const rows = [];
-    for (const a of list) {
-      const sym = a?.symbol || a?.SYMBOL;
-      if (!sym) continue;
-      const rawDt = a?.an_dt || a?.sort_date || a?.exchdisstime || a?.broadcastdate || null;
-      const t = rawDt ? parseNseDateMs(rawDt) : Date.now();
-      if (isFinite(t) && t < cutoff) continue;
-      const subject = (a?.desc || a?.attchmntText || a?.sub || a?.smIndustry || '').toString().replace(/\s+/g, ' ').trim().slice(0, 240);
-      if (!subject) continue;
-      rows.push({ symbol: String(sym).toUpperCase().trim(), subject, date: rawDt });
-      if (rows.length >= 500) break;
+  // Filter the entire response by relevant instrument before applying the LLM budget.
+  const now=Date.now(),date=nowIST(new Date(now)).ymd,prior=previousSession(date);
+  const cutoff=Math.min(now-72*3600000,prior?Date.parse(prior+'T15:30:00+05:30'):now);
+  const fmt=d=>nowIST(new Date(d)).ymd.split('-').reverse().join('-');
+  const annEndpoint='/api/corporate-announcements?index=equities&from_date='+fmt(cutoff)+'&to_date='+fmt(now);
+  const ann=await tryFetch('announcements',()=>n.getDataByEndpoint(annEndpoint));
+  const list=Array.isArray(ann.data)?ann.data:ann.data?.data;
+  snapshot.diag.announcements=ann.ok&&Array.isArray(list)&&list.some(a=>
+    (a?.symbol||a?.SYMBOL)&&(a.desc||a.attchmntText||a.sub)&&
+    Number.isFinite(parseNseDateMs(a.an_dt||a.sort_date||a.exchdisstime||a.broadcastdate)));
+  if(snapshot.diag.announcements){
+    const load=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
+    const members=load('../research/universe.json').members;
+    const held=load('../data/paper-simulation.json').positions.map(p=>p.ticker);
+    const eligible=new Set([...members.map(m=>m.symbol),...held,...universe.map(r=>r.symbol)]);
+    const rows=normalizeFilings(list,{now,cutoff,eligible});
+    snapshot.diag.announcementRowsReceived=list.length;
+    snapshot.diag.announcementCount=rows.length;
+    snapshot.data.announcements=rows;
+    const ist=new Date(now+19800000);
+    if(prior&&ist.getUTCHours()<9){
+      const queue=filingQueue({members,held,surveillance:snapshot.data.surveillance??[],announcements:rows,date,now});
+      const chosen=new Set(queue.slice(0,8).map(([,a])=>a[0].filingId));
+      const files=rows.filter(a=>chosen.has(a.filingId));
+      for(let i=0;i<files.length;i+=3)await Promise.all(files.slice(i,i+3).map(async r=>{
+        const excerpt=await filingExcerpt(r.url);
+        if(excerpt)r.excerpt=excerpt;
+      }));
+      snapshot.diag.excerpts=files.filter(f=>f.excerpt).length;
     }
-    snapshot.data.announcements = rows;
-    snapshot.diag.announcementCount = rows.length;
   }
 
   // 4. Sample delivery % for a couple names (proves per-stock delivery data works)
@@ -215,11 +218,11 @@ function toNum(v) {
     };
   }
 
-  // Never replace the last known-good database snapshot with an empty diagnostic. The buy engine
-  // needs a broad universe; a tiny/empty response means NSE was blocked or its schema changed.
-  if ((snapshot.data.universe || []).length < 50) {
-    throw new Error(`snapshot validation failed: universe has only ${(snapshot.data.universe || []).length} rows`);
-  }
+  // The paper scanner sources prices separately. Keep useful safety data
+  // when index baskets fail, without pretending an old price feed is current.
+  snapshot.diag.universeReady=universe.length>=50;
+  if(!snapshot.diag.universeReady&&!(snapshot.diag.announcements&&snapshot.diag.surveillance))
+    throw new Error('Snapshot lacks a usable universe and independent paper safety feeds');
 
   fs.writeFileSync(OUT, JSON.stringify(snapshot, null, 2));
   console.log(`\nWrote ${OUT}`);

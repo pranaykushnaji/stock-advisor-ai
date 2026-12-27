@@ -1,3 +1,4 @@
+import {breakEvenBid} from './fees.js';
 // Isolated experiment: never imported by production buy/sell endpoints.
 import { quoteFreshness } from '../api/_upstox-market-data.js';
 
@@ -87,7 +88,9 @@ export function researchExitObservation(position, quote, { nowMs, config = CONSE
   state.peakPrice = Math.max(state.peakPrice || state.entryPrice, quote.price);
   state.lastObservedAt = quote.lastTradeAt;
   if (state.peakPrice - state.entryPrice >= risk * config.activationR) {
-    const costFloor = state.entryPrice * (1 + config.roundTripCostBps / 10000);
+    const sameDay=new Date(nowMs+19800000).toISOString().slice(0,10)===state.date;
+    const floor=state.feeSchedule?breakEvenBid(state,sameDay):state.entryPrice*(1+config.roundTripCostBps/10000);
+    const costFloor=floor<=state.peakPrice?floor:0;
     state.trailingStopPrice = Math.max(state.trailingStopPrice || 0, costFloor, state.peakPrice - risk * config.trailR);
   }
   const floor = Math.max(state.initialStopPrice, state.trailingStopPrice || 0);
@@ -96,7 +99,7 @@ export function researchExitObservation(position, quote, { nowMs, config = CONSE
     state.exitIntent = { id: `${state.id}|${config.version}`, observedAt: quote.lastTradeAt,
       triggerPrice: floor, observedFillPrice: fill, reason: state.trailingStopPrice >= state.initialStopPrice ? 'experimental profit protection' : 'initial invalidation',
       grossReturnPct: (fill / state.entryPrice - 1) * 100,
-      estimatedNetReturnPct: (fill / state.entryPrice - 1) * 100 - config.roundTripCostBps / 100,
+      estimatedNetReturnPct: state.feeSchedule?null:(fill / state.entryPrice - 1) * 100 - config.roundTripCostBps / 100,
       execution: 'shadow-observation-only' };
     return { status: 'exit-proposed', state, decision: state.exitIntent };
   }

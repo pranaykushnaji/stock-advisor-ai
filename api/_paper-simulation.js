@@ -1,12 +1,15 @@
 // Versioned paper experiment, deliberately separate from the archived executed-trade model.
 // No broker order APIs. A single JSON state holds cash, positions and closed trades atomically.
 import { quoteFreshness, benchmarkObservation } from './_upstox-market-data.js';
-import { rankByDiscoveryScore } from './_discovery-score.js';
+import { rankByDiscoveryScore,median,normalizeWeights } from './_discovery-score.js';
 import { ema,rsi,atrPct } from './_indicators.js';
 import { liveSimulationEntry } from './_entry-research.js';
-import {observeSetupExit,setupExitPolicy} from '../research/setup-exits.js';
+import {setupExitPolicy} from '../research/setup-exits.js';
 import {assessTradingSetups} from '../research/trading-setups.js';
-import { tradingSessionsHeld } from './_position-risk.js';
+import {reconcileAccount} from './_paper-account.js';
+import {reviewPosition} from './_paper-exit.js';
+import {previousSession} from './_market-calendar.js';
+import {paperEntryAllocation as allocate} from '../research/sizing.js';
 import {SIM_CONFIG,LEGACY_SIM_CONFIG} from '../research/paper-policy.js';
 import {entryMarketContext,assessPaperEntry,researchCohort} from '../research/entry-quality.js';
 import {captureEntryEvidence} from '../research/entry-evidence.js';
@@ -16,13 +19,13 @@ export {SIM_CONFIG,LEGACY_SIM_CONFIG};
 const round = n => Math.round(n * 100) / 100;
 const ymd = d => new Date(d.getTime() + 19800000).toISOString().slice(0, 10);
 const freshQuote = (q, member, at) => q?.symbol === member.symbol && q?.instrumentKey === member.instrumentKey
-  && quoteFreshness(q, { nowMs: at.getTime() }).fresh;
+  && quoteFreshness(q, { nowMs: at.getTime(),futureToleranceMs:0 }).fresh;
 export function emptySimulation() {
   return { version: 1, strategyVersion: SIM_CONFIG.version, mode: 'experimental-paper-only', cash: 0,
     contributions: 0, positions: [], trades: [], days: {}, lastSlots: {}, dailyCache: {}, suggestions: [] };
 }
-export function validateSimulation(s) {
-  if (!s || s.version !== 1 || ![SIM_CONFIG.version,LEGACY_SIM_CONFIG.version].includes(s.strategyVersion) || s.mode !== 'experimental-paper-only'
+export function validateSimulation(s,{shadow=false}={}) {
+  if (!s || s.version !== 1 || ![SIM_CONFIG.version,LEGACY_SIM_CONFIG.version,...(shadow?['fixed-shadow-v1']:[])].includes(s.strategyVersion) || s.mode !== 'experimental-paper-only'
     || !Number.isFinite(s.cash) || s.cash < 0 || !Number.isFinite(s.contributions) || s.contributions < 0
     || !Array.isArray(s.positions) || !Array.isArray(s.trades) || !s.days || !s.lastSlots || !s.dailyCache
     || !Array.isArray(s.suggestions)) throw new Error('Invalid simulation ledger; refusing to overwrite');
@@ -32,26 +35,13 @@ export function validateSimulation(s) {
     || !Number.isFinite(p.modeledInitialRisk) || !Number.isFinite(p.entryCost))) throw new Error('Invalid paper position');
   if(new Set([...s.positions,...s.trades].map(p=>p.id)).size!==s.positions.length+s.trades.length)throw new Error('Duplicate simulation ledger identity');
   if(new Set(s.positions.map(p=>p.ticker)).size!==s.positions.length)throw new Error('Duplicate open paper ticker');
+  reconcileAccount(s);
   return s;
 }
 
 // Shared with historical research: sizing/risk/funding must not drift between models.
-export function paperEntryAllocation({fill,stop,positions,cash,day,config=SIM_CONFIG}) {
-  if(!(fill>stop&&stop>0)||!Number.isFinite(fill)||!Number.isFinite(cash)||cash<0
-    ||positions.some(p=>!Number.isFinite(p.modeledInitialRisk)||p.modeledInitialRisk<0))return {shares:0,reason:'invalid sizing evidence'};
-  const openRisk=positions.reduce((s,p)=>s+p.modeledInitialRisk,0);
-  const riskCash=Math.min(config.modeledRiskPerTrade,config.maxModeledOpenRisk-openRisk);
-  const lossPerShare=fill-stop+fill*(config.costBpsPerSide*2+config.exitSlippageBps)/10000;
-  const remaining=config.dailyInvestment==null?Infinity:Math.max(0,config.dailyInvestment-day.invested);
-  const capital=Math.min(config.maxPositionInvestment??Infinity,remaining,
-    config.fundingMode==='as-needed-paper-capital'?Infinity:cash);
-  const permitted=Math.floor(Math.min(capital/(fill*(1+config.costBpsPerSide/10000)),riskCash/lossPerShare));
-  const shares=config.sharesPerEntry===1?(permitted>=1?1:0):permitted;
-  if(shares<1)return {shares:0,reason:config.sharesPerEntry===1?'one share exceeds per-position or aggregate modeled risk':'remaining capital or modeled risk cannot fund a whole share'};
-  const invested=round(shares*fill),entryCost=round(invested*config.costBpsPerSide/10000),total=round(invested+entryCost);
-  if(total>remaining || (config.fundingMode!=='as-needed-paper-capital'&&total>cash))return {shares:0,reason:'capital limit after cost rounding'};
-  return {shares,invested,entryCost,modeledInitialRisk:round(shares*lossPerShare),
-    contribution:config.fundingMode==='as-needed-paper-capital'?round(Math.max(0,total-cash)):0};
+export function paperEntryAllocation(args) {
+  return allocate({config:SIM_CONFIG,...args});
 }
 export function dailyReference(candles, date) {
   const earlier=(candles||[]).filter(r=>String(r?.[0]).slice(0,10)<date);
@@ -72,7 +62,7 @@ export function dailyReference(candles, date) {
     averageTurnoverCr:last.reduce((s,r)=>s+r.close*r.volume,0)/20/1e7 };
 }
 
-export function rankSimulationUniverse(members, quotes, {at, surveillance = [], negativeSymbols = [], blocked = [], researchBySymbol = {}} = {}) {
+export function rankSimulationUniverse(members, quotes, {at, surveillance = [], negativeSymbols = [], blocked = [], researchBySymbol = {}, priorVolume, weights} = {}) {
   const reject = [], rows = [], membersBySymbol = new Map(members.map(m=>[m.symbol,m]));
   const excluded = new Set([...surveillance,...negativeSymbols,...blocked]);
   for (const m of members) {
@@ -94,19 +84,28 @@ export function rankSimulationUniverse(members, quotes, {at, surveillance = [], 
   // Include declining peers too; selecting only positive candidates would fabricate sector strength.
   for(const member of members){const q=quotes[member.instrumentKey];if(!freshQuote(q,member,at)||!(q.previousClose>0))continue;
     const a=sectors.get(member.sector)||[];a.push((q.price/q.previousClose-1)*100);sectors.set(member.sector,a);}
+  const medianPChange=median([...sectors.values()].flat());
+  const start=Date.parse(ymd(at)+'T09:15:00+05:30');
+  const fraction=t=>(t-start)/(375*60000);
+  const prior=Date.parse(priorVolume?.at);
+  const priorUsable=prior>start&&prior<+at&&+at-prior<=15*60000;
   const ranked=rankByDiscoveryScore(rows,r=>{
     const peers=sectors.get(membersBySymbol.get(r.symbol).sector)||[];
-    return {sectorScore:peers.length>=3?Math.min(100,50+peers.reduce((s,n)=>s+n,0)/peers.length*10):50,
+    const prevVolume=priorUsable?priorVolume.values?.[r.symbol]:null;
+    return {medianPChange,prevVolume,prevFrac:fraction(prior),curFrac:fraction(at),
+      omitAcceleration:!prevVolume||prevVolume>r.totalTradedVolume,sectorScore:peers.length>=3?Math.min(100,50+peers.reduce((s,n)=>s+n,0)/peers.length*10):50,
       hasCatalyst:researchBySymbol[r.symbol]?.verified===true};
-  });
+  },normalizeWeights(weights));
   return {ranked,rejected:reject};
 }
 
 export function transitionSimulation(input, market, {at, action='risk', config=SIM_CONFIG} = {}) {
-  validateSimulation(input);
+  const validation={shadow:config.version==='fixed-shadow-v1'&&config.fundingMode==='fixed-shadow'};
+  validateSimulation(input,validation);
   const s=structuredClone(input),date=ymd(at),slot=Math.floor(at.getTime()/300000)*300000;
   if (!['risk','scan','research'].includes(action)) throw new Error('Invalid simulation action');
-  if (slot <= (s.lastSlots[action] || 0)) return {state:s,status:'duplicate',changed:false};
+  const retry=action!=='research'&&slot===s.lastSlots[action] && s.unresolved?.length>0;
+  if (!retry && slot <= (s.lastSlots[action] || 0)) return {state:s,status:'duplicate',changed:false};
   // Decisions older than a committed observation must never execute backwards in time.
   if (at.getTime() < (Date.parse(s.updatedAt)||0)) return {state:s,status:'out_of_order',changed:false};
   s.strategyVersion=config.version;s.fundingMode=config.fundingMode??'fixed-daily';
@@ -119,42 +118,44 @@ export function transitionSimulation(input, market, {at, action='risk', config=S
         ?'verified negative event: excluded from entries'
         :'premarket research only; awaiting fresh market data and a completed breakout']}));
     s.lastSlots.research=slot;s.updatedAt=at.toISOString();s.config=config;
-    s.lastCheck={at:s.updatedAt,action,bought:null,checked:[]};
-    validateSimulation(s);
+    s.lastCheck={at:s.updatedAt,action,bought:null,checked:[],feedStatus:market.feedStatus};
+    recordEvent(s,input,market,at,action,config);
+    validateSimulation(s,validation);
     return {state:s,status:'researched',changed:true,bought:null,checked:[]};
   }
   if (!s.days[date]) {
-    const deposit=config.dailyInvestment??0;
+    const deposit=config.fundingMode==='fixed-shadow'?(s.contributions?0:config.initialCash):config.dailyInvestment??0;
     s.days[date]={contribution:deposit,invested:0,buys:[],exits:[]};
     s.cash=round(s.cash+deposit);s.contributions=round(s.contributions+deposit);
   }
   const day=s.days[date],checked=[],exits=[];
   const negatives=new Set(market.negativeSymbols||[]);
   for(const p of s.positions){
-    const q=market.quotes[p.instrumentKey];
-    if(!freshQuote(q,p,at) || !(q.bidPrice>0)) {checked.push({ticker:p.ticker,status:'unusable_price'});continue;}
-    const result=observeSetupExit(p,q,{nowMs:at.getTime()});
-    if(result.status==='unavailable'||Date.parse(q.lastTradeAt)<(Date.parse(p.lastObservedAt)||0)){checked.push({ticker:p.ticker,status:result.status});continue;}
-    Object.assign(p,result.state,{currentPrice:q.price,lastPriceUpdate:q.lastTradeAt});
-    const held=tradingSessionsHeld(p.date,at),risk=p.entryPrice-p.initialStopPrice;
-    let decision=result.decision;
-    if(!decision && negatives.has(p.ticker)) decision={reason:'verified negative event invalidates setup',observedFillPrice:q.bidPrice};
-    if(!decision && held>=config.maximumSessions) decision={reason:'experimental five-session horizon',observedFillPrice:q.bidPrice};
-    if(!decision && held>=config.noProgressSessions && q.price-p.entryPrice<risk*0.5) decision={reason:'setup failed to make progress after three sessions',observedFillPrice:q.bidPrice};
-    if(!decision){checked.push({ticker:p.ticker,status:'hold',...(result.policyWarning?{warning:result.policyWarning}:{})});continue;}
-    const fill=Math.min(decision.observedFillPrice,q.bidPrice)*(1-config.exitSlippageBps/10000);
-    const proceeds=round(fill*p.shares),exitCost=round(proceeds*config.costBpsPerSide/10000);
-    const gross=round(proceeds-p.investedAmount),net=round(gross-p.entryCost-exitCost);
-    const trade={...p,entryAt:p.addedAt,entryDate:p.date,exitAt:q.lastTradeAt,exitDate:date,exitPrice:fill,
-      triggerPrice:decision.triggerPrice??null,exitReason:decision.reason,realizedPnl:gross,realizedNetPnl:net,
-      realizedPnlPct:round((fill/p.entryPrice-1)*100),entryCost:p.entryCost,exitCost,
-      estimatedCostAmount:round(p.entryCost+exitCost),executionModel:'observed-bid-plus-slippage-paper-only'};
-    s.trades.push(trade);s.cash=round(s.cash+proceeds-exitCost);day.exits.push(p.ticker);exits.push(p.id);
-    checked.push({ticker:p.ticker,status:'sold',reason:trade.exitReason,netPnl:net,...(result.policyWarning?{warning:result.policyWarning}:{})});
+    if(retry&&!s.unresolved.includes(p.id))continue;
+    const {trade,credit,...check}=reviewPosition(p,market.quotes[p.instrumentKey],{
+      at,date,negative:negatives.has(p.ticker),config,trades:s.trades});
+    if(market.quoteError&&check.status==='unusable_price'&&!market.quotes[p.instrumentKey])check.reason=market.quoteError;
+    checked.push(check);
+    if(!trade)continue;
+    const index=benchmarkObservation(market.quotes['NSE_INDEX|Nifty 50'],{nowMs:+at});
+    if(trade.entryIndex?.fresh&&index.fresh&&Date.parse(index.observedAt)<=+at){
+      trade.exitIndex=index;
+      trade.niftyReturnPct=round(100*(index.price/trade.entryIndex.price-1));
+      trade.excessReturnPct=round(100*trade.realizedNetPnl/trade.investedAmount-trade.niftyReturnPct);
+    }
+    const shortfall=Math.max(0,-round(s.cash+credit));
+    if(shortfall&&config.fundingMode==='fixed-shadow')throw Error('Shadow account insolvent');
+    if(shortfall){
+      day.contribution=round(day.contribution+shortfall);
+      s.contributions=round(s.contributions+shortfall);
+    }
+    s.trades.push(trade);s.cash=round(s.cash+credit+shortfall);
+    day.exits.push(p.ticker);exits.push(p.id);
   }
+  s.unresolved=s.positions.filter(p=>checked.some(r=>r.ticker===p.ticker&&r.status==='unusable_price')).map(p=>p.id);
   s.positions=s.positions.filter(p=>!exits.includes(p.id));
   let bought=null;
-  if(action==='scan'){
+  if(action==='scan'&&!retry){
     s.suggestions=(market.candidates||[]).map(c=>({ticker:c.symbol,fullName:c.name,sector:c.sector,
       discoveryScore:c.discoveryScore??null,price:market.quotes[c.instrumentKey]?.price??null,
       observedAt:market.quotes[c.instrumentKey]?.lastTradeAt??null,
@@ -195,6 +196,10 @@ export function transitionSimulation(input, market, {at, action='risk', config=S
       if(setup?.status==='setup')row.setup=setup;
       if(config.maxBuysPerDay!=null&&day.buys.length>=config.maxBuysPerDay)reasons.push('daily new-position cap');
       if(config.maxOpenPositions!=null&&s.positions.length>=config.maxOpenPositions)reasons.push('open-position exposure cap');
+      if(s.unresolved.length)reasons.push('existing positions require a usable price');
+      if(config.requirePriorSession&&(!reference?.lastSession||reference.lastSession!==previousSession(date)))
+        reasons.push('missing previous exchange session');
+      if(config.requireDepth&&(!Number.isSafeInteger(q?.askQuantity)||!Number.isSafeInteger(q?.bidQuantity)||q.askQuantity<1||q.bidQuantity<1))reasons.push('executable depth missing');
       if(!market.safetyReady)reasons.push('current surveillance/event safety context unavailable');
       if(!benchmarkFresh||benchChange==null)reasons.push('benchmark price unavailable');
       else if(benchChange < -1)reasons.push('benchmark down more than 1%: experimental risk-off');
@@ -219,16 +224,17 @@ export function transitionSimulation(input, market, {at, action='risk', config=S
       let exitPolicy=null;
       if(config.setupMode){
         try{exitPolicy=setupExitPolicy(setup.setupType,{mode:config.exitMode??'baseline',entryPrice:fill,initialStopPrice:stop,
-          atr14Pct:reference?.atr14Pct,costBps:config.costBpsPerSide*2});}
+          atr14Pct:reference?.atr14Pct,costBps:config.feeSchedule?0:config.costBpsPerSide*2});}
         catch{reasons.push('required frozen setup exit inputs unavailable');continue;}
       }
       if(bought){row.status='not-selected';reasons.push('another qualifying entry selected this scan; reconsider next scan');continue;}
-      const allocation=paperEntryAllocation({fill,stop,positions:s.positions,cash:s.cash,day,config});
+      const allocation=paperEntryAllocation({fill,stop,positions:s.positions,cash:s.cash,day,config,depth:q.askQuantity??Infinity});
       if(!allocation.shares){reasons.push(allocation.reason);continue;}
       const {shares,invested,entryCost,contribution}=allocation;
       const p={id:`${date}|${c.symbol}|${config.version}`,ticker:c.symbol,symbol:c.symbol,instrumentKey:c.instrumentKey,
         fullName:c.name,sector:c.sector,date,addedAt:q.lastTradeAt,strategyVersion:config.version,
         entryLane:setup.setupType??'experimental-consolidation',setupType:setup.setupType??null,exitPolicy,
+        feeSchedule:config.feeSchedule,requireDepth:config.requireDepth,exitSlippageBps:config.exitSlippageBps,
         entryPrice:fill,shares,investedAmount:invested,entryCost,initialStopPrice:stop,initialStopPct:stopPct,
         modeledInitialRisk:allocation.modeledInitialRisk,peakPrice:fill,currentPrice:q.price,lastObservedAt:q.lastTradeAt,lastPriceUpdate:q.lastTradeAt,
         summary:assessment?`Completed ${setup.confirmationType} entry; recent stock/Nifty momentum, prior-session structure and executable-price extension checked.`:setup.setupVersion==='opening-consolidation-v1'
@@ -236,7 +242,7 @@ export function transitionSimulation(input, market, {at, action='risk', config=S
           :'Confirmed completed 30-minute consolidation breakout, volume expansion, above session VWAP and 20-session EMA; positive relative strength.',
         setup,setupReview,entryAssessment:assessment,entryMarket,researchCohort:row.researchCohort,decisionEvidence:row.decisionEvidence,
         discoveryScore:c.discoveryScore??null,research:market.researchBySymbol?.[c.symbol]??null,executionRuleVersion:config.executionRuleVersion,
-        quoteTimestamp:q.lastTradeAt,paperTrading:true,expectedEdge:null};
+        entryIndex:benchmarkState,quoteTimestamp:q.lastTradeAt,paperTrading:true,expectedEdge:null};
       s.contributions=round(s.contributions+contribution);day.contribution=round(day.contribution+contribution);
       s.positions.push(p);s.cash=round(s.cash+contribution-invested-entryCost);day.invested=round(day.invested+invested+entryCost);day.buys.push(c.symbol);
       blocked.add(c.symbol);
@@ -245,6 +251,7 @@ export function transitionSimulation(input, market, {at, action='risk', config=S
     }
     for(const row of s.suggestions){if(row.status==='watch')row.status=row.reasons.length?'not-qualified':'not-selected';}
     s.discovery=market.discovery||null;
+    if(market.volumes)s.priorVolume=market.volumes;
     const history=s.scanHistory?.date===date?s.scanHistory:{date,scans:[],candidates:{}};
     for(const row of s.suggestions){
       if(!Number.isFinite(row.price)||!row.observedAt)continue;
@@ -260,11 +267,22 @@ export function transitionSimulation(input, market, {at, action='risk', config=S
     history.scans=[...history.scans,{at:at.toISOString(),bought,shortlisted:s.suggestions.length,
       benchmarkFresh:benchmarkState.fresh}].slice(-90);
     s.scanHistory=history;
-    if(config.entryMode)s.entryEvidence=captureEntryEvidence(market,at);
+
   }
   s.lastSlots[action]=slot;s.updatedAt=at.toISOString();s.config=config;
-  s.lastCheck={at:s.updatedAt,action,bought,checked,entryPause:market.entryPause??null,
+  recordEvent(s,input,market,at,action,config);
+  s.lastCheck={at:s.updatedAt,action,bought,checked,feedStatus:market.feedStatus,
+    entryPause:market.entryPause??(s.unresolved.length?'unresolved holding price':null),
     researchStatus:market.researchUnavailable?'unavailable':'loaded'};
-  validateSimulation(s);
+  validateSimulation(s,validation);
   return {state:s,status:checked.some(r=>r.status==='unusable_price'||r.warning)?'partial':'processed',changed:true,bought,checked};
+}
+
+// A Git commit is the atomic event envelope. The next commit replaces only
+// the latest frame. Historical frames remain in Git without bloating state.
+function recordEvent(s,input,market,at,action,config) {
+  if(config.offlineStudy){delete s.entryEvidence;return;}
+  const evidence=captureEntryEvidence(market,at);
+  s.entryEvidence={...evidence,action,priorAt:input.updatedAt??null,
+    sequence:(input.entryEvidence?.sequence??0)+1,rule:config.executionRuleVersion};
 }

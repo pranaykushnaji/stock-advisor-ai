@@ -201,9 +201,9 @@ test('news can prioritize a suggestion but never bypass missing breakout confirm
   assert.equal(r.bought,null);assert.equal(r.state.suggestions[0].research.verified,true);
 });
 
-test('six same-sector stocks can open one share each and deploy over ₹10,000 without count/sector caps',()=>{
-  let s=emptySimulation();const members=Array.from({length:6},(_,i)=>c(`S${i}`,'Financial Services'));
-  for(let i=0;i<6;i++){
+test('seven same-sector stocks can open one share each and deploy over ₹20,000 without count/sector caps',()=>{
+  let s=emptySimulation();const members=Array.from({length:7},(_,i)=>c(`S${i}`,'Financial Services'));
+  for(let i=0;i<7;i++){
     const at=new Date(start+i*300000),m=market(at,members);
     for(const member of members){
       const q=m.quotes[member.instrumentKey];
@@ -213,8 +213,8 @@ test('six same-sector stocks can open one share each and deploy over ₹10,000 w
     }
     const result=transitionSimulation(s,m,{at,action:'scan'});assert.ok(result.bought);s=result.state;
   }
-  assert.equal(s.positions.length,6);assert.equal(s.days['2026-11-04'].buys.length,6);
-  assert.ok(s.positions.every(p=>p.shares===1));assert.ok(s.days['2026-11-04'].invested>10000);
+  assert.equal(s.positions.length,7);assert.equal(s.days['2026-11-04'].buys.length,7);
+  assert.ok(s.positions.every(p=>p.shares===1));assert.ok(s.days['2026-11-04'].invested>20000);
   assert.ok(s.positions.reduce((sum,p)=>sum+p.modeledInitialRisk,0)<=500);
   assert.equal(s.cash,0);assert.equal(s.contributions,s.days['2026-11-04'].invested);
 });

@@ -12,14 +12,13 @@
 //  - Candidate pool = fixed universe (Nifty-50 + optional ?extra=), NOT the exact
 //    discovery output from that day (which isn't stored historically).
 //  - Momentum/volume factors ARE point-in-time accurate (price series sliced to the
-//    backtest date). Fundamentals junk-filter uses CURRENT ratios (minor).
+//    backtest date). Point-in-time fundamentals are unavailable and omitted.
 //  - Variant re-ranking reuses the SAME point-in-time percentile factor scores; only
 //    the composite WEIGHTS differ between variants, so the comparison is apples-to-apples.
 //  - This is an approximation for learning, not a broker-grade backtest.
 
 import { scoreMomentumUniverse, scoreQualityMomentum, rewardRisk, computeShortReturns } from './_scoring.js';
 import { classifyRegimeV2, regimeGates } from './_market-regime.js';
-import { fetchFundamentals } from './_fundamentals.js';
 import { simSellEngine } from './_exit-simulation.js';
 import { sectorStrength } from './_sector.js';
 
@@ -105,7 +104,7 @@ async function fetchSeries(base) {
         open: q.open?.[i], high: q.high?.[i], low: q.low?.[i],
         close: q.close?.[i], volume: q.volume?.[i],
       })).filter(r => r.close != null && !isNaN(r.close));
-      if (rows.length < 30) continue;
+      if (rows.length < 25) continue;
       return { symbol: meta.symbol, rows };
     } catch (e) { continue; }
   }
@@ -140,7 +139,7 @@ function sliceAsOf(rows, dateStr) {
 function benchForwardReturn(bench, entryDate, holdDays) {
   if (!bench) return null;
   const fwd = bench.filter(r => r.date > entryDate).slice(0, holdDays);
-  if (!fwd.length) return null;
+  if (fwd.length!==holdDays||!(fwd[0]?.open>0)) return null;
   const entry = fwd[0].open ?? fwd[0].close;
   const exit = fwd[fwd.length - 1].close;
   return +(((exit - entry) / entry) * 100).toFixed(2);
@@ -156,7 +155,7 @@ function simSellEngineFixed(entry, fwd, entryCloses = null, opts = {}) {
   const slipFrac = (opts.slippageBps ?? SLIPPAGE_BPS) / 10000;
   const target = entry * (1 + L.TARGET / 100), stop = entry * (1 + L.STOP / 100);
   const trail = Array.isArray(entryCloses) ? entryCloses.slice() : [];
-  const netRet = (f) => +((((f * (1 - slipFrac)) - entry) / entry) * 100).toFixed(2);
+  const netRet = (f) => +((((f * (1 - slipFrac)) - entry) / entry) * 100 - (opts.transactionCostBps??30)/100).toFixed(2);
   for (let i = 0; i < fwd.length; i++) {
     const row = fwd[i];
     const o = row.open ?? row.close, hi = row.high ?? row.close, lo = row.low ?? row.close, c = row.close;
@@ -178,13 +177,26 @@ function simSellEngineFixed(entry, fwd, entryCloses = null, opts = {}) {
 
 // Build the point-in-time scored universe as of `date`. Returns { scored, candidates } or null.
 // `scored` = full ranked output (each carries .factors for variant recomposition).
+// Freeze signal-day membership before attaching any later observation.
+export function signalRows(withData,date) {
+  return withData.map(s=>({base:s.base,rows:sliceAsOf(s.rows,date)}))
+    .filter(s=>s.rows?.length>=25&&s.rows.at(-1).date===date);
+}
+
+// A missing session (including suspension) censors this outcome. Skipping a
+// missing row would silently extend the horizon or price a fictional opening.
+export function completeForward(row,count,bench) {
+  const window=row._forward.slice(0,count);
+  const index=bench?.filter(r=>r.date>row._entryDate).slice(0,count);
+  if(window.length!==count||index?.length!==count||!(window[0]?.open>0))return [];
+  if(!window.every((r,i)=>r.date===index[i].date&&r.close>0&&r.open>0&&r.high>0&&r.low>0&&
+    (!i||r.date>window[i-1].date)))return [];
+  return window;
+}
 function buildScoredUniverse(withData, date) {
   const candidates = [];
-  for (const s of withData) {
-    const asOf = sliceAsOf(s.rows, date);
-    if (!asOf || asOf.length < 25) continue;
-    const forward = s.rows.filter(r => r.date > date);
-    if (!forward.length) continue;
+  for (const s of signalRows(withData,date)) {
+    const asOf = s.rows;
     candidates.push({
       symbol: s.base, fullName: s.base,
       closes: asOf.map(r => r.close),
@@ -193,14 +205,14 @@ function buildScoredUniverse(withData, date) {
       _entryDate: asOf[asOf.length - 1].date,
       _entryClose: asOf[asOf.length - 1].close,
       _asOfRow: asOf[asOf.length - 1],
-      _forward: forward,
-      fundamentals: s._fundamentals || { source: 'estimated', fields: {} },
+      fundamentals: { source: 'estimated', fields: {} },
     });
   }
   if (!candidates.length) return null;
   const { ranked, rejected } = scoreMomentumUniverse(candidates);
   if (!ranked.length) return null;
-  // Attach forward rows onto each ranked entry for measurement.
+  const series=new Map(withData.map(s=>[s.base,s.rows]));
+  for(const c of candidates)c._forward=series.get(c.symbol).filter(r=>r.date>date);
   const bySym = new Map(candidates.map(c => [c.symbol, c]));
   for (const r of ranked) { r._row = bySym.get(r.symbol); }
   return { ranked, rejected, candidates };
@@ -216,7 +228,7 @@ function evalVariantForDay(ranked, weights, holdDays, bench, opts = {}) {
   if (!reranked.length) return null;
 
   const measure = (row) => {
-    const fwd = row._forward.slice(0, holdDays);
+    const fwd = completeForward(row,holdDays,bench);
     const last = fwd[fwd.length - 1];
     // Daily history cannot reproduce a 10:00/14:00 fill. Execute at the NEXT session's open,
     // which is observable only after the signal and avoids same-day lookahead bias.
@@ -230,7 +242,7 @@ function evalVariantForDay(ranked, weights, holdDays, bench, opts = {}) {
   const topM = measure(top._row);
   // Shortlist = top 5 by this variant; average forward hold-return.
   const shortlist = reranked.slice(0, 5).map(x => measure(x.r._row)).filter(m => m.holdReturn != null);
-  const shortlistAvg = shortlist.length
+  const shortlistAvg = shortlist.length===Math.min(5,reranked.length)
     ? +(shortlist.reduce((a, m) => a + m.holdReturn, 0) / shortlist.length).toFixed(2) : null;
   const benchRet = benchForwardReturn(bench, topM.entryDate, holdDays);
 
@@ -283,14 +295,14 @@ function evalQualityMomentumLive(candidates, holdDays, bench, benchCloses, opts 
   }
   const src = candidates.find(c => c.symbol === winner.symbol);
   if (!src) return { noTrade: true, reason: 'winner missing forward data', regime: regime.regime };
-  const fwd = src._forward.slice(0, holdDays);
+  const fwd = completeForward(src,holdDays,bench);
   const last = fwd[fwd.length - 1];
   const execution = fwd[0] ? (fwd[0].open ?? fwd[0].close) : null;
   const holdReturn = last && execution ? +(((last.close - execution) / execution) * 100).toFixed(2) : null;
   const sim = execution ? (opts.simFn || simSellEngine)(execution, fwd, src.closes, { ...opts, lane: 'momentum' }) : null;
   const benchRet = benchForwardReturn(bench, src._entryDate, holdDays);
   return {
-    noTrade: false, pick: winner.symbol, confidence: winner.confidence, regime: regime.regime,
+    noTrade: false, censored: !fwd.length, pick: winner.symbol, confidence: winner.confidence, regime: regime.regime,
     rewardRisk: rr, holdReturn, simReturn: sim ? sim.retPct : null,
     benchReturn: benchRet, vsBench: (holdReturn != null && benchRet != null) ? +(holdReturn - benchRet).toFixed(2) : null,
     signalDate: src._entryDate, entryDate: fwd[0]?.date || null, entryPrice: execution,
@@ -311,7 +323,6 @@ function enumerateDates(from, to, step) {
 }
 
 export default async function handler(req, res) {
-  const fmpKey = process.env.FMP_KEY;
   const holdDays = Math.min(30, Math.max(1, parseInt(req.query.hold || '5', 10)));
   const extra = (req.query.extra || '').split(',').map(s => aliasBase(s.trim())).filter(Boolean);
   const slippageBps = Math.max(0, parseInt(req.query.slippage || String(SLIPPAGE_BPS), 10));
@@ -340,11 +351,6 @@ export default async function handler(req, res) {
   const withData = fetched.filter(Boolean);
   if (!withData.length) return res.status(200).json({ error: 'no price data fetched' });
 
-  // Best-effort current fundamentals (junk-filter approximation), fetched once.
-  await Promise.all(withData.map(async (s) => {
-    try { s._fundamentals = await fetchFundamentals(s.base, { fmpKey }); } catch (e) {}
-  }));
-
   const bench = await fetchBenchmark();
 
   // ---------------- RANGE + VARIANTS MODE ----------------
@@ -366,14 +372,16 @@ export default async function handler(req, res) {
       if (!built) continue; // non-trading day or no eligible candidates
       tradingDays++;
       for (const [name, weights] of Object.entries(VARIANTS)) {
-        const ev = evalVariantForDay(built.ranked, weights, holdDays, bench, { slippageBps, simFn });
-        if (!ev || ev.holdReturn == null) continue;
+        const ev = evalVariantForDay(built.ranked, weights, holdDays, bench, { slippageBps, simFn, transactionCostBps:30 });
+        if (!ev)continue;
+        if(ev.holdReturn==null){acc[name].picks.push({date,...ev,censored:true});continue;}
         acc[name].trades.push(ev);
         acc[name].picks.push({ date, ...ev });
       }
       // Live quality-momentum + regime scorer (production-synchronized deterministic spine).
-      const lv = evalQualityMomentumLive(built.candidates, holdDays, bench, benchClosesAsOf(bench, date), { slippageBps, simFn });
-      if (lv.noTrade) { live.noTradeDays++; live.picks.push({ date, ...lv }); }
+      const lv = evalQualityMomentumLive(built.candidates, holdDays, bench, benchClosesAsOf(bench, date), { slippageBps, simFn, transactionCostBps:30 });
+      if(lv.censored)live.picks.push({date,...lv});
+      else if (lv.noTrade) { live.noTradeDays++; live.picks.push({ date, ...lv }); }
       else if (lv.holdReturn != null) { live.trades.push(lv); live.picks.push({ date, ...lv }); }
     }
 
@@ -381,8 +389,8 @@ export default async function handler(req, res) {
     const summary = {};
     for (const [name, data] of Object.entries(acc)) {
       const t = data.trades;
-      const n = t.length;
-      if (!n) { summary[name] = { trades: 0 }; continue; }
+      const n = t.length,censored=data.picks.filter(p=>p.censored).length,paired=t.filter(x=>x.vsBench!=null).length;
+      if (!n) { summary[name] = { trades: 0,censored }; continue; }
       const sum = (f) => t.reduce((a, x) => a + (f(x) ?? 0), 0);
       const cnt = (pred) => t.filter(pred).length;
       const holdWins = cnt(x => x.holdReturn > 0);
@@ -391,19 +399,20 @@ export default async function handler(req, res) {
       const beatShort = cnt(x => x.topBeatShortlist === true);
       const beatShortEligible = cnt(x => x.topBeatShortlist != null);
       summary[name] = {
-        trades: n,
+        trades: n,censored,paired,
         avgHoldReturn: +(sum(x => x.holdReturn) / n).toFixed(2),
         avgSimReturn: +(sum(x => x.simReturn) / n).toFixed(2),
         winRateHold: +((holdWins / n) * 100).toFixed(1),
         winRateSim: +((simWins / n) * 100).toFixed(1),
-        avgVsNifty: +(sum(x => x.vsBench) / n).toFixed(2),
-        beatNiftyRate: +((beatBench / n) * 100).toFixed(1),
+        avgVsNifty: paired?+(sum(x => x.vsBench) / paired).toFixed(2):null,
+        beatNiftyRate: paired?+((beatBench / paired) * 100).toFixed(1):null,
         topBeatsShortlistRate: beatShortEligible ? +((beatShort / beatShortEligible) * 100).toFixed(1) : null,
       };
     }
 
     // Live-engine variant summary (production-synchronized): includes NO-TRADE selectivity.
     const lt = live.trades;
+    const paired=lt.filter(x=>x.vsBench!=null);
     const liveSummary = lt.length ? {
       tradingDaysConsidered: tradingDays,
       trades: lt.length,
@@ -412,10 +421,11 @@ export default async function handler(req, res) {
       avgHoldReturn: +(lt.reduce((a, x) => a + (x.holdReturn ?? 0), 0) / lt.length).toFixed(2),
       avgSimReturn: +(lt.reduce((a, x) => a + (x.simReturn ?? 0), 0) / lt.length).toFixed(2),
       winRateSim: +((lt.filter(x => x.simReturn != null && x.simReturn > 0).length / lt.length) * 100).toFixed(1),
-      avgVsNifty: +(lt.reduce((a, x) => a + (x.vsBench ?? 0), 0) / lt.length).toFixed(2),
+      avgVsNifty: paired.length?+(paired.reduce((a,x)=>a+x.vsBench,0)/paired.length).toFixed(2):null,
       avgConfidence: +(lt.reduce((a, x) => a + (x.confidence ?? 0), 0) / lt.length).toFixed(1),
     } : { trades: 0, noTradeDays: live.noTradeDays, tradingDaysConsidered: tradingDays };
 
+    liveSummary.censored=live.picks.filter(p=>p.censored).length;
     // Rank variants by avg sim-engine return (the metric closest to how it'd actually trade).
     const leaderboard = Object.entries(summary)
       .filter(([, s]) => s.trades > 0)
@@ -442,7 +452,7 @@ export default async function handler(req, res) {
         'All weight variants share point-in-time factor ranks; only composite weights differ.',
         'liveEngine = production scoreQualityMomentum + regime + reward/risk gates (the synchronized spine).',
         'liveEngine does NOT test the verified-catalyst gate, NSE filings, intraday relVol, sector-breadth, or institutional data — none are stored historically, so they are neutralized (catalyst=0, sector=50), NOT faked.',
-        'Fundamentals junk-filter uses CURRENT ratios (not point-in-time).',
+        'Fundamentals omitted. Incomplete or unmatched windows are censored. Daily simulations include 30 bp round trip costs. Hold returns are gross.',
         `Sim exits model gap-downs (fill at open through the stop) + ${slippageBps}bps slippage; buy-and-hold return does not.`,
         'Entries execute at the next session open because daily history cannot reproduce the live intraday signal-time fill.',
         'Shared exit rules, but NOT a full production replay: daily open-low-high-close paths approximate intraday execution; thesis changes and empirical entry-edge calibration are not reconstructed.',
@@ -462,21 +472,21 @@ export default async function handler(req, res) {
   const { ranked, rejected } = built;
   const pick = ranked[0];
   const pickRow = pick._row;
-  const fwd = pickRow._forward.slice(0, holdDays);
+  const fwd = completeForward(pickRow,holdDays,bench);
   const entry = fwd[0] ? (fwd[0].open ?? fwd[0].close) : null;
   const perf = entry ? fwd.map(r => ({ date: r.date, close: r.close, retPct: +(((r.close - entry) / entry) * 100).toFixed(2) })) : [];
   const exitRow = fwd[fwd.length - 1];
   const holdReturn = exitRow && entry ? +(((exitRow.close - entry) / entry) * 100).toFixed(2) : null;
   const bestDay = perf.reduce((m, p) => p.retPct > (m?.retPct ?? -999) ? p : m, null);
   const worstDay = perf.reduce((m, p) => p.retPct < (m?.retPct ?? 999) ? p : m, null);
-  const simExit = entry ? simFn(entry, fwd, pickRow.closes, { slippageBps }) : null;
+  const simExit = entry ? simFn(entry, fwd, pickRow.closes, { slippageBps, transactionCostBps:30 }) : null;
   const benchRet = benchForwardReturn(bench, pickRow._entryDate, holdDays);
 
   // Production-synchronized live-engine pick for the same day (regime + confidence + RR gates).
-  const livePick = evalQualityMomentumLive(built.candidates, holdDays, bench, benchClosesAsOf(bench, date), { slippageBps, simFn });
+  const livePick = evalQualityMomentumLive(built.candidates, holdDays, bench, benchClosesAsOf(bench, date), { slippageBps, simFn, transactionCostBps:30 });
 
   const leaderboard = ranked.slice(0, 5).map(r => {
-    const ex = r._row._forward.slice(0, holdDays);
+    const ex = completeForward(r._row,holdDays,bench);
     const last = ex[ex.length - 1];
     const exEntry = ex[0] ? (ex[0].open ?? ex[0].close) : null;
     return {
@@ -499,14 +509,14 @@ export default async function handler(req, res) {
       volumeRatio: pick.volumeRatio, annualizedVol: pick.annualizedVol,
       signalDate: pickRow._entryDate, entryDate: fwd[0]?.date || null, entryPrice: entry,
     },
-    performance: { holdReturn, vsNifty: (holdReturn != null && benchRet != null) ? +(holdReturn - benchRet).toFixed(2) : null, niftyReturn: benchRet, bestDay, worstDay, dayByDay: perf },
+    performance: { censored:!fwd.length,holdReturn, vsNifty: (holdReturn != null && benchRet != null) ? +(holdReturn - benchRet).toFixed(2) : null, niftyReturn: benchRet, bestDay, worstDay, dayByDay: perf },
     simulatedSellEngine: simExit,
     liveEnginePick: livePick,
     leaderboard,
     caveats: [
       'Daily OHLC assumes open-low-high-close; closing reviews approximate a close fill. Hourly quote timing, thesis updates and empirical entry-edge gates are NOT replayed.',
       'Candidate pool = configured universe + extras, NOT that day\'s live discovery output.',
-      'Momentum/volume are point-in-time accurate; fundamentals junk-filter uses current ratios.',
+      'Daily simulation only. Fundamentals omitted. Unmatched horizons are censored. Sim exits include 30 bp round trip costs. Hold returns are gross.',
       'Execution is the next session open because intraday signal-time bars are unavailable.',
       'liveEnginePick = production scoreQualityMomentum + regime + RR gates; catalyst/sector/institutional are neutralized (not stored historically), so it tests the deterministic spine only.',
       'Approximation for learning, not a broker-grade backtest. Past results != future results.',

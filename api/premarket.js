@@ -1,3 +1,4 @@
+import {morningResearch} from './_paper-morning.js';
 // api/premarket.js
 // PRE-MARKET RESEARCH (~08:05 IST, after the 07:45 snapshot refresh) — the "start research
 // early" half of the morning-capture system. The market's biggest single-day moves (PAYTM/
@@ -66,6 +67,16 @@ export default async function handler(req, res) {
   const ghToken = process.env.GITHUB_TOKEN;
   const apiKey = process.env.GROQ_API_KEY;
   if (!ghToken) return res.status(500).json({ error: 'GITHUB_TOKEN not configured' });
+
+  if(process.env.PAPER_SIMULATION_ENABLED==='true'){
+    try{
+      const report=await morningResearch({save:build=>ghPutWithRetry('data/premarket-watchlist.json',
+        build,ghToken,'Premarket watchlist ('+todayIST()+'): paper filing research')});
+      return res.status(200).json(report);
+    }catch{
+      return res.status(503).json({status:'morning_unavailable',paperTrading:true,ordersExecuted:0});
+    }
+  }
 
   const date = todayIST();
 
@@ -216,7 +227,8 @@ export default async function handler(req, res) {
       const mem = existing && existing.catalysts ? existing : { catalysts: {} };
       for (const [sym, m] of Object.entries(catalystMemoryUpdates)) {
         const prev = mem.catalysts[sym];
-        mem.catalysts[sym] = prev ? { ...m, firstSeenMs: prev.firstSeenMs || m.firstSeenMs } : m;
+        const same=prev?.firstSeenMs===m.firstSeenMs&&prev.type===m.type;
+        mem.catalysts[sym] = same ? {...m,firstSeenMs:prev.firstSeenMs} : m;
       }
       return mem;
     }, ghToken, `Premarket: ${Object.keys(catalystMemoryUpdates).length} overnight catalyst(s)`);

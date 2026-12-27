@@ -1,3 +1,4 @@
+import {NSE_FEES} from './fees.js';
 // Public, versioned paper policy. Contains no credentials or network dependencies.
 export const LEGACY_SIM_CONFIG = Object.freeze({version:'paper-breakout-v1',dailyInvestment:10000,
   executionRuleVersion:'five-minute-opening-v2',maxPositionInvestment:5000,maxBuysPerDay:3,maxOpenPositions:5,
@@ -17,4 +18,8 @@ export const SIM_CONFIG = Object.freeze({...BASELINE_SIM_CONFIG,
 export const MULTI_SETUP_CONFIG=Object.freeze({...SIM_CONFIG,executionRuleVersion:'five-minute-three-setups-v1',
   setupMode:'three-setups-v1',exitMode:'setup-risk'});
 // Explicit user-approved release selection. Baselines remain available to research.
-export const RELEASE_SIM_CONFIG=MULTI_SETUP_CONFIG;
+export const RELEASE_SIM_CONFIG=Object.freeze({...MULTI_SETUP_CONFIG,
+  executionRuleVersion:'five-minute-three-setups-v2',feeSchedule:NSE_FEES,
+  pairedStudy:true,requireDepth:true, requirePriorSession:true, stopBufferBps:15,
+  discoveryWeights:Object.freeze({closingStrength:24,containedMomentum:14,breadthRelative:20,liquidity:12,sector:14,volAccel:16}),
+  dailyInvestment:null, fundingMode:'as-needed-paper-capital'});

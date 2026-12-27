@@ -6,13 +6,13 @@ import {BASELINE_SIM_CONFIG,SIM_CONFIG} from './paper-policy.js';
 import {ENTRY_VARIANTS} from './entry-quality.js';
 import {entryCohortPerformance} from './entry-cohorts.js';
 export function replayPointInTimeEntries(records,{scenarios=null}={}){
-  const frames=[...new Map(records.filter(r=>Number.isFinite(Date.parse(r.updatedAt))&&r.entryEvidence?.at===r.updatedAt).map(r=>[r.updatedAt,r])).values()]
+  const frames=[...new Map(records.filter(r=>Number.isFinite(Date.parse(r.updatedAt))&&r.entryEvidence?.at===r.updatedAt).map(r=>[r.updatedAt+'|'+(r.entryEvidence?.sequence??''),r])).values()]
     .sort((a,b)=>Date.parse(a.updatedAt)-Date.parse(b.updatedAt));
   return {mode:'isolated-point-in-time-paper-study',status:frames.some(r=>readEntryEvidence(r.entryEvidence))?'evidence_available':'no_recorded_evidence',ordersExecuted:0,
     variants:(scenarios??ENTRY_VARIANTS.map(mode=>({mode,config:mode==='baseline'?BASELINE_SIM_CONFIG:{...SIM_CONFIG,entryMode:mode}}))).map(({mode,config})=>{
       let state=emptySimulation(),unavailableFrames=0;
       for(const r of frames){const market=readEntryEvidence(r.entryEvidence);if(!market){unavailableFrames++;continue;}
-        state=transitionSimulation(state,market,{at:new Date(r.updatedAt),action:'scan',config}).state;
+        state=transitionSimulation(state,market,{at:new Date(r.updatedAt),action:r.entryEvidence.action??'scan',config}).state;
       }
       const cohorts=entryCohortPerformance(state);
       // Label even exact-logic hypothetical records. They never become account P&L.
@@ -21,5 +21,5 @@ export function replayPointInTimeEntries(records,{scenarios=null}={}){
     }),limitations:['Starts with an empty hypothetical portfolio; not the actual account.',
       'Actual saved provider quotes are used; unobserved alternative fills are not guaranteed.',
       'Missing candidate history or quote evidence prevents a trade/exit; no data is fabricated.',
-      'Only recorded scan frames are compared, not a full historical discovery universe.']};
+      'Only recorded frames and shortlists are compared, not a full historical discovery universe.']};
 }

@@ -121,7 +121,7 @@ export function computeDiscoveryScore(row, ctx = {}, weights = W) {
     breadthRelative: breadthRelativeScore(row.pChange, ctx.medianPChange),
     liquidity: liquidityScore(tradedValueCr),
     sector: (ctx.sectorScore != null && isFinite(ctx.sectorScore)) ? ctx.sectorScore : 50,
-    volAccel: volAccelScore(vol, ctx.curFrac, ctx.prevVolume, ctx.prevFrac),
+    volAccel: ctx.omitAcceleration?null:volAccelScore(vol, ctx.curFrac, ctx.prevVolume, ctx.prevFrac),
   };
 
   let base = 0, wsum = 0;
@@ -144,7 +144,7 @@ export function computeDiscoveryScore(row, ctx = {}, weights = W) {
   if (ctx.institutional) reasons.push('bulk/block buy');
   if (tradedValueCr != null && tradedValueCr < 5) reasons.push('thin liquidity');
 
-  return { score: +score.toFixed(1), parts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, +v.toFixed(1)])), tradedValueCr: tradedValueCr != null ? +tradedValueCr.toFixed(1) : null, reasons };
+  return { score: +score.toFixed(1), parts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, v==null?null:+v.toFixed(1)])), tradedValueCr: tradedValueCr != null ? +tradedValueCr.toFixed(1) : null, reasons };
 }
 
 // Median of a numeric array (used for the breadth-relative signal). Null on empty.

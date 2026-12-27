@@ -6,11 +6,11 @@ export function reviewPaperSession(states, date) {
   const candidates = new Map(), reasons = {}, cappedSetups = [];
   for(const s of unique) for(const row of s.suggestions||[]) {
     for(const why of row.reasons||[]) reasons[why]=(reasons[why]||0)+1;
-    const remaining = Math.max(0,(s.config?.dailyInvestment??10000)-(s.days?.[date]?.invested??0));
+    const remaining = s.config?.dailyInvestment===null?null:Math.max(0,(s.config?.dailyInvestment??10000)-(s.days?.[date]?.invested??0));
     if(row.entryDiagnostics?.status==='setup' && row.reasons?.includes('three daily positions already opened')) {
       cappedSetups.push({ticker:row.ticker,at:row.observedAt,price:row.price,remaining,
         reasons:row.reasons,onlyRecordedBlocker:row.reasons.length===1,
-        cannotAffordEvenAtLastPrice:row.price>remaining});
+        cannotAffordEvenAtLastPrice:remaining!=null&&row.price>remaining});
     }
     if(!(row.price>0)||!row.observedAt)continue;
     const c=candidates.get(row.ticker)||{ticker:row.ticker,firstAt:row.observedAt,firstPrice:row.price,prices:[],reasons:new Set()};

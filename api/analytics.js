@@ -14,6 +14,9 @@
 // be hit once daily after close (the Cloudflare Worker can call it), or manually with ?key=.
 // GET-only + idempotent: safe to call repeatedly; already-evaluated rows are skipped.
 
+import {paperScorecard} from '../research/paper-scorecard.js';
+import {validateSimulation} from './_paper-simulation.js';
+import {readSimulationJson} from './_paper-simulation-handler.js';
 import { requireCronAuth } from './_cron-auth.js';
 
 const REPO = 'pranaykushnaji/stock-advisor-ai';
@@ -226,6 +229,16 @@ export default async function handler(req, res) {
   if (!requireCronAuth(req, res)) return;
   const ghToken = process.env.GITHUB_TOKEN;
   if (!ghToken) return res.status(500).json({ error: 'GITHUB_TOKEN not configured' });
+  if(process.env.PAPER_SIMULATION_ENABLED==='true'){
+    try{
+      const {data}=await readSimulationJson('data/paper-simulation.json',process.env);
+      const report=paperScorecard(validateSimulation(data));
+      const ok=await ghPutWithRetry('data/paper-scorecard.json',
+        prev=>prev?.asOf>=report.asOf?null:report,ghToken,'Refresh paper cohorts [skip ci]');
+      if(!ok)throw Error('write conflict');
+      return res.status(200).json(report);
+    }catch{return res.status(502).json({error:'Paper ledger or scorecard unavailable'});}
+  }
 
   // ---- Load the two datasets ----
   let rejected = [], vetoes = [], realized = [];

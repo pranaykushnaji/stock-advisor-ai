@@ -5,6 +5,7 @@ import { parseNseDateMs, istDateTimeToUtcMs } from '../api/_nse-date.js';
 import { tradeSessionState } from '../api/_trade-session.js';
 import { alignCloseVolume } from '../api/_series.js';
 import { requireCronAuth } from '../api/_cron-auth.js';
+import { tradingSessionsHeld } from '../api/_position-risk.js';
 import { marketStatus } from '../api/_market-calendar.js';
 import { scoreCatalyst } from '../api/_catalyst.js';
 import { enforceRateLimit } from '../api/_public-api.js';
@@ -70,7 +71,24 @@ test('cron authentication accepts the bearer secret and rejects a bad one', () =
 test('market calendar blocks weekends, listed holidays, and unconfigured years', () => {
   assert.equal(marketStatus(new Date('2026-09-06T06:00:00Z')).open, false); // Sunday IST
   assert.equal(marketStatus(new Date('2026-09-14T06:00:00Z')).open, false); // Ganesh Chaturthi
-  assert.equal(marketStatus(new Date('2027-01-04T06:00:00Z')).open, false); // calendar not configured
+  assert.equal(marketStatus(new Date('2028-01-03T06:00:00Z')).open, false); // unconfigured weekday
+});
+
+test('regular NSE sessions continue across the 2026–27 boundary', () => {
+  const at = date => new Date(date + 'T06:00:00Z');
+  for (const date of ['2026-12-31', '2027-01-01', '2027-01-04', '2027-01-27', '2027-12-31']) {
+    assert.equal(marketStatus(at(date)).open, true, date);
+  }
+  assert.equal(tradingSessionsHeld('2026-12-31', at('2027-01-04')), 2);
+  assert.equal(tradingSessionsHeld('2027-01-25', at('2027-01-27')), 1);
+});
+
+test('2027 NSE regular calendar excludes statutory holidays and special sessions', () => {
+  const closed = ['01-26','03-10','03-22','03-26','04-14','04-15','04-19','05-17','06-16','10-29'];
+  for (const date of closed) {
+    assert.equal(marketStatus(new Date('2027-' + date + 'T06:00:00Z')).reason, 'holiday:2027-' + date);
+  }
+  assert.equal(marketStatus(new Date('2027-01-02T06:00:00Z')).open, false);
 });
 
 test('public endpoint limiter rejects requests above its per-client budget', () => {

@@ -33,6 +33,21 @@ export function nowIST(date = new Date()) {
   return { ymd, dow };
 }
 
+// Regular capital-market sessions only. The separate October 29 Muhurat
+// session is excluded from the normal weekday automation.
+// NSE/CMTR/78111, December 22, 2026
+// https://nsearchives.nseindia.com/content/circulars/CMTR78111.pdf
+const NSE_HOLIDAYS_2027 = new Set([
+  '2027-01-26', '2027-03-10', '2027-03-22', '2027-03-26',
+  '2027-04-14', '2027-04-15', '2027-04-19', '2027-05-17',
+  '2027-06-16', '2027-10-29',
+]);
+
+const CALENDARS = new Map([
+  ['2026', NSE_HOLIDAYS_2026],
+  ['2027', NSE_HOLIDAYS_2027],
+]);
+
 // Core guard. Unknown years fail CLOSED: missing a trading day is safer than placing orders on
 // an exchange holiday. Add the next official NSE calendar before year-end.
 export function marketStatus(date = new Date()) {
@@ -40,11 +55,30 @@ export function marketStatus(date = new Date()) {
   if (dow === 0) return { open: false, reason: 'weekend:Sunday' };
   if (dow === 6) return { open: false, reason: 'weekend:Saturday' };
   const year = ymd.slice(0, 4);
-  if (year !== '2026') return { open: false, reason: `holiday-table-missing:${year}:failing-closed` };
-  if (NSE_HOLIDAYS_2026.has(ymd)) return { open: false, reason: `holiday:${ymd}` };
+  const holidays = CALENDARS.get(year);
+  if (!holidays) return { open: false, reason: `holiday-table-missing:${year}:failing-closed` };
+  if (holidays.has(ymd)) return { open: false, reason: `holiday:${ymd}` };
   return { open: true, reason: 'trading-day' };
+}
+
+export function calendarCoverage(date=new Date(),days=45){
+  const through=nowIST(new Date(date.getTime()+days*86400000)).ymd;
+  return {through,covered:CALENDARS.has(through.slice(0,4))};
 }
 
 export function isMarketDay(date = new Date()) {
   return marketStatus(date).open;
+}
+
+// Always stop on an unknown calendar. Never silently bridge an uncovered year.
+export function previousSession(ymd) {
+  const d = new Date(ymd + 'T06:00:00Z');
+  if (!Number.isFinite(+d) || nowIST(d).ymd !== ymd) return null;
+  for (let i = 0; i < 15; i++) {
+    d.setUTCDate(d.getUTCDate() - 1);
+    const status = marketStatus(d);
+    if (status.open) return nowIST(d).ymd;
+    if (status.reason.startsWith('holiday-table-missing')) break;
+  }
+  return null;
 }

@@ -1985,3 +1985,51 @@ footer > span:first-child {
 .setup-lab{max-width:960px;margin:auto;padding:clamp(16px,4vw,40px);padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
 .lab-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-block:20px}
 .lab-controls select,.lab-controls button{min-height:44px;max-width:100%;padding:10px;font:inherit;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px}
+
+/* Paper activity uses the same surfaces and tabular amounts as account returns. */
+.investment-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-top: 20px;
+  padding: 24px 32px 0;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.investment-panel h2 { margin: 0 0 20px; font-size: 1.15rem; }
+.investment-split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 20px; }
+.investment-period h3 { font-size: .9rem; margin: 0 0 12px; }
+.investment-period + .investment-period { padding-left: 28px; border-left: 1px solid var(--line); }
+.investment-period dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; gap: 10px; }
+.investment-period dd { font-size: clamp(1rem,1.65vw,1.4rem); margin: 2px 0 0; overflow-wrap: anywhere; font-weight: 600; }
+.investment-panel p,.investment-period dt,.investment-panel summary span,.investment-panel caption {
+  color: var(--muted); font-size: .8rem; line-height: 1.55;
+}
+.investment-panel p { margin: 10px 0 0; }
+.investment-panel details { border-top: 1px solid var(--line); }
+.investment-panel summary { padding: 16px 0; min-height: 48px; cursor: pointer; font-size: .9rem; }
+.investment-panel summary span { margin-left: 12px; }
+.investment-panel details[open] { padding-bottom: 18px; }
+.investment-panel details p { margin: 0 0 12px; }
+.investment-scroll { max-height: 26rem; overflow: auto; }
+.investment-panel table { width: 100%; border-spacing: 0; font-size: .84rem; }
+.investment-panel caption { text-align: left; padding: 6px 0; }
+.investment-panel :is(td,th) { text-align: right; padding: 12px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.investment-panel th:first-child { text-align: left; }
+.investment-panel thead th { background: var(--subtle); position: sticky; top: 0; font-weight: 500; }
+.investment-panel tbody th { font-weight: 500; }
+.investment-panel tbody tr:hover { background: var(--subtle); }
+@media (max-width: 960px) {
+  .investment-split { grid-template-columns: 1fr; gap: 18px; }
+  .investment-period + .investment-period { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 800px) {
+  .investment-panel { padding: 20px 20px 0; border-radius: 13px; }
+  .investment-panel summary span { display: block; margin: 4px 0 0; }
+  .investment-panel :is(table,tbody,caption) { display: block; }
+  .investment-panel thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .investment-panel tbody tr { display: grid; border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .investment-panel tbody :is(td,th) { border: 0; padding: 4px; white-space: normal; overflow-wrap: anywhere; }
+  .investment-panel td { display: flex; justify-content: space-between; gap: 12px; }
+  .investment-panel td::before { content: attr(data-label); color: var(--muted); text-align: left; }
+}

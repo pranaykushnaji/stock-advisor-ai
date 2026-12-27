@@ -58,6 +58,7 @@ test('registry outages and deployment decoupling cannot suppress an existing pos
   const old=process.env.CRON_SECRET;process.env.CRON_SECRET='registry-test';
   try{for(const action of ['risk','scan']){
     let loads=0,state=emptySimulation();state.contributions=100.15;
+    state.days['2026-11-06']={contribution:100.15,invested:100.15,buys:['ABC'],exits:[]};
     state.positions=[{...member,id:'p',ticker:'ABC',date:'2026-11-06',addedAt:'2026-11-06T04:00:00Z',shares:1,
       entryPrice:100,initialStopPrice:99,investedAmount:100,entryCost:.15,modeledInitialRisk:1.35,
       lastObservedAt:'2026-11-06T04:00:00Z',peakPrice:100}];

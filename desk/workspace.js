@@ -1,6 +1,7 @@
+import {renderInvestments} from './investment-history.js';
 // Lightweight, data-honest presentation. No synthetic charts, probabilities or orders.
 import {performanceSummary,positionReturnPct,tradeNetReturnPct,excludedFromPerformance} from './performance.js';
-import {SIM_CONFIG} from '../research/paper-policy.js';
+import {RELEASE_SIM_CONFIG as SIM_CONFIG} from '../research/paper-policy.js';
 const paths = {
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   signal: "m3 17 6-6 4 4 8-10 M15 5h6v6",
@@ -109,6 +110,9 @@ export function renderWorkspaceOverview({sim,suggestions}, f) {
   const watching=!latest.length;
   const rows=watching?suggestions.filter(r=>r.status!=='Earlier watch')
     .sort((a,b)=>(b.discoveryScore??0)-(a.discoveryScore??0)).slice(0,5):latest;
+  const pending=(sim.positions||[]).filter(p=>p.pendingExit).map(p=>p.ticker);
+  const flatDelta=!sim.positions?.length&&Number.isFinite(p?.closedNet)&&Number.isFinite(p?.accountPnl)
+    ?Math.round((p.accountPnl-p.closedNet)*100):0;
   const olderMarks=(sim.positions||[]).filter(r=>!Number.isFinite(Date.parse(r.lastPriceUpdate))||Date.parse(sim.updatedAt)-Date.parse(r.lastPriceUpdate)>90000);
   const invalid=!p||p.accountPnl===null||p.duplicateCount||p.duplicateOpenTickers;
   return '<div class="section-heading home-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>At a glance.</h1></div><a href="#system" class="home-status '+(status.blocked||status.label==='Scan overdue'?'home-needs-attention':'')+'">'+icon('pulse')+e(status.label)+'</a></div>'+
@@ -118,6 +122,9 @@ export function renderWorkspaceOverview({sim,suggestions}, f) {
     '<dl class="home-stats"><div><dt>Avg. profit per closed stock</dt><dd class="'+safeClass(p?.averageClosedStockPct)+'">'+e(percent(p?.averageClosedStockPct))+'</dd></div><div><dt>Open positions</dt><dd><a href="#positions">'+e((sim.positions||[]).length)+icon('arrow')+'</a></dd></div></dl>'+
     '<div class="home-performance-footer"><span>Saved '+e(dateTime(sim.updatedAt))+'</span><a href="#results">View performance '+icon('arrow')+'</a></div></section>'+
     (olderMarks.length?'<p class="home-price-note">'+e(olderMarks.length)+' position'+(olderMarks.length===1?' uses':'s use')+' an older saved price. <a href="#results">Price details →</a></p>':'')+
+    (pending.length?'<p class="notice warning" role="status">Pending paper exits for '+e(pending.join(', '))+'. Waiting for fresh executable bids.</p>':'')+
+    renderInvestments(sim,f)+
+    (flatDelta?'<p class="home-price-note">Account return and closed-trade profit differ by '+e(money(Math.abs(flatDelta)/100))+(Math.abs(flatDelta)===1?' due to rounding in the original ledger.':' in the saved ledger. Review the account totals.')+'</p>':'')+
     '<div class="section-row home-picks-heading"><div><h2>'+(watching?'Watching, not bought':'Latest picks')+'</h2></div><a class="text-link" href="'+(watching?'#suggestions':'#positions')+'">'+(watching?'All suggestions':'All positions')+' '+icon('arrow')+'</a></div>'+
     (rows.length?'<div class="home-picks">'+rows.map(row=>{
       const closed=!watching&&!!row.exitAt, value=watching?row.price:closed?row.exitPrice:row.currentPrice;
@@ -134,12 +141,16 @@ export function renderWorkspaceSystem(sim,f) {
   const history=sim.scanHistory?.date===date?sim.scanHistory.scans||[]:[];
   return '<section class="panel panel-pad"><div class="inline-heading"><h2>Engine & scan activity</h2><span class="badge">'+e(status.label)+'</span></div><dl class="key-values">'+
     '<div><dt>Market coverage</dt><dd>'+e(decimal(sim.discovery?.quotesReceived??null))+' / '+e(decimal(sim.discovery?.requested??null))+'</dd></div>'+
+    '<div><dt>Surveillance feed</dt><dd>'+e(sim.lastCheck?.feedStatus?.surveillance===true?'Available':sim.lastCheck?.feedStatus?.surveillance===false?'Unavailable':'Unknown')+'</dd></div>'+
+    '<div><dt>Optional news advisor</dt><dd>'+e(sim.lastCheck?.feedStatus?.advisor===true?'Available':sim.lastCheck?.feedStatus?.advisor===false?'Unavailable':'Unknown')+'</dd></div>'+
+    '<div><dt>Filing feed</dt><dd>'+e(sim.lastCheck?.feedStatus?.filings===true?'Available':sim.lastCheck?.feedStatus?.filings===false?'Unavailable':'Unknown')+'</dd></div>'+
+    '<div><dt>Morning classifications</dt><dd>'+e(decimal(sim.lastCheck?.feedStatus?.morning?.attempted??null))+' / '+e(decimal(sim.lastCheck?.feedStatus?.morning?.filingCandidates??null))+' candidates</dd></div>'+
     '<div><dt>Entry and exit checks</dt><dd>Every 5 minutes</dd></div>'+
     '<div><dt>Nifty · '+e(date)+'</dt><dd>'+e(percent(sim.discovery?.benchmark?.fresh?sim.discovery.benchmark.changePct:null))+'</dd></div>'+
     '<div><dt>Last saved scan</dt><dd>'+e(dateTime(sim.updatedAt))+'</dd></div></dl>'+
     (history.length?'<div class="scan-timeline">'+history.slice(-12).map(s=>'<div class="scan-tick '+(s.bought?'has-pick':s.benchmarkFresh===false?'is-blocked':'')+'" title="'+e(dateTime(s.at)+': '+(s.bought?'paper pick '+s.bought:'scan recorded'))+'"><span></span><small>'+e(shortTime(s.at))+'</small></div>').join('')+'</div><p class="small muted">'+history.length+' saved scans · not investment performance.</p>':'<p class="muted small">No saved scan history for this session.</p>')+'</section>'+
-    '<section class="panel panel-pad strategy-settings"><h2>Strategy & safeguards</h2><dl class="key-values"><div><dt>New-entry quantity</dt><dd>1 share per stock</dd></div><div><dt>Daily investment / position-count caps</dt><dd>None</dd></div><div><dt>Blanket sector blocker</dt><dd>Removed</dd></div><div><dt>Modeled initial risk per position / total</dt><dd>'+e(money(SIM_CONFIG.modeledRiskPerTrade))+' / '+e(money(SIM_CONFIG.maxModeledOpenRisk))+'</dd></div><div><dt>New-entry policy</dt><dd>'+e(SIM_CONFIG.version)+'</dd></div><div><dt>Last saved scan policy</dt><dd>'+e(sim.strategyVersion)+'</dd></div></dl>'+
-    '<details><summary>Execution, funding & exit rules</summary><div class="details-body"><p>Exactly one share per new entry. No daily ₹10,000 allocation, ₹5,000 notional ceiling, three-buy cap, five-open-position cap or blanket same-sector blocker. No count cap overrides the modeled risk limits.</p><p>Existing multi-share positions keep their original quantities until normal exits; history is not rewritten. Existing cash is used first. Additional simulated capital is recorded only when a qualifying entry needs funding. Funding is never profit.</p><p>Research starts at 08:00 IST; entry and exit checks run every five minutes from 09:15–15:25. One new entry at most per scan. Completed opening-range or consolidation evidence is required, with no fixed 10:00 entry gate. No duplicate held ticker or same-day re-entry.</p><p>Initial stops are frozen. Trailing protection, negative-event and time/no-progress exits remain active. One share can still be rejected when its initial modeled risk exceeds ₹100, or open modeled risk would exceed ₹500. Gaps and missing quotes can exceed modeled losses.</p><p>Entry uses the observed ask + 5bp; exit uses the observed bid − 5bp. Estimated costs are 15bp per side. Fresh instrument prices, liquidity, circuit and safety checks remain required. This is paper trading, not a validated profit forecast.</p></div></details></section>';
+    '<section class="panel panel-pad strategy-settings"><h2>Strategy & safeguards</h2><dl class="key-values"><div><dt>New-entry quantity</dt><dd>1 share per stock</dd></div><div><dt>Daily investment / position-count caps</dt><dd>None</dd></div><div><dt>Blanket sector blocker</dt><dd>Removed</dd></div><div><dt>Modeled initial risk per position / total</dt><dd>'+e(money(SIM_CONFIG.modeledRiskPerTrade))+' / '+e(money(SIM_CONFIG.maxModeledOpenRisk))+'</dd></div><div><dt>New-entry policy</dt><dd>'+e(SIM_CONFIG.version+' · '+SIM_CONFIG.executionRuleVersion)+'</dd></div><div><dt>Last saved scan policy</dt><dd>'+e(sim.config?.executionRuleVersion??sim.strategyVersion)+'</dd></div></dl>'+
+    '<details><summary>Execution, funding & exit rules</summary><div class="details-body"><p>One share per entry. Paper funding has no daily ceiling. No count cap applies. Each entry must fit both risk limits.</p><p>Existing multi-share positions keep their original quantities and fees. Existing cash is used first. Additional simulated capital is recorded only when a qualifying entry needs funding. Funding is never profit.</p><p>Research starts at 08:00 IST. Entry and exit checks run every five minutes from 09:15–15:25. One new entry at most per scan. A completed compression breakout, trend pullback or catalyst continuation is required. No duplicate held ticker or same-day re-entry.</p><p>Initial stops are frozen. Trailing protection, negative-event and time/no-progress exits remain active. One share can still be rejected when its initial modeled risk exceeds ₹100, or open modeled risk would exceed ₹500. Gaps and missing quotes can exceed modeled losses.</p><p>Entry uses the observed ask + 5bp. Exit uses the observed bid − 5bp. New v2 entries reserve estimated delivery fees including ₹20 brokerage per order and a ₹20 sell-side depository charge. Intraday exits reprice both legs. Older fills retain their original fees. Fresh instrument prices, liquidity, circuit and safety checks remain required. All results are paper estimates.</p></div></details></section>';
 }
 export function renderReplayPanel(replay, { e, money, dateTime }) {
   if (!replay) return "";

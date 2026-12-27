@@ -54,7 +54,8 @@ export function assessTradingSetups({candles,quote,reference,marketContext,resea
     }else{
       check('Fresh verified positive company-specific event',researchCohort(research,now)==='research-backed');
       const published=typeof research?.eventPublishedAt==='number'?research.eventPublishedAt:Date.parse(research?.eventPublishedAt);
-      check('Event was known before the signal began',finite(published)&&!!end&&published<=end.ms);
+      check('Event was known before the signal began',finite(published)&&!!end&&published<=end.ms
+        &&(!research.classifiedAt||Date.parse(research.classifiedAt)<=end.ms));
       check('Bounded consolidation before continuation',range.low>0&&pct(range.high,range.low)<=SETUP_RULES.maxRangePct,pct(range.high,range.low));
     }
     const failures=checks.filter(c=>!c.passed).map(c=>c.label);

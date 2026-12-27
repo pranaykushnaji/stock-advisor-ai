@@ -1,5 +1,5 @@
 import {pathToFileURL} from 'node:url';
-import {marketStatus, nowIST} from '../api/_market-calendar.js';
+import {marketStatus, nowIST,calendarCoverage} from '../api/_market-calendar.js';
 
 const WORKER='https://stock-advisor-cron.pranaykushnaji.workers.dev';
 const VERCEL='https://stock-advisor-ai-omega.vercel.app';
@@ -8,12 +8,14 @@ const MIN=60000;
 const minuteOfDay=at=>Math.floor((at.getTime()/MIN+330)%1440);
 const healthy=row=>row?.summary?.ok===true&&row.summary.httpStatus>=200&&row.summary.httpStatus<300;
 // The Worker truncates response bodies, so read the leading status field only.
-const paperHealthy=row=>healthy(row)&&/^\s*\{\s*"status"\s*:\s*"(processed|researched|duplicate)"/.test(row.summary.detail??'');
+const paperHealthy=row=>healthy(row)&&!/"entryPause"\s*:\s*"/.test(row.summary.detail??'')&&/^\s*\{\s*"status"\s*:\s*"(processed|researched|duplicate)"/.test(row.summary.detail??'');
 
 export function watchdogPlan(records,at) {
   const session=marketStatus(at);
   const minute=minuteOfDay(at);
   const result={paperAction:null,snapshot:false,endOfDay:[],issues:[]};
+  const soon=calendarCoverage(at);
+  if(!soon.covered)result.issues.push('NSE calendar missing coverage through '+soon.through);
   if(!session.open)return {...result,skipped:session.reason};
   const day=nowIST(at).ymd;
   const rows=(Array.isArray(records)?records:[]).flatMap(row=>{

@@ -1,0 +1,118 @@
+import {parseNseDateMs,istDateTimeToUtcMs} from './_nse-date.js';
+import {previousSession} from './_market-calendar.js';
+import {classifyCatalyst,scoreCatalyst} from './_catalyst.js';
+
+const routine=/certificate|loss of share|duplicate|trading window|book closure|record date|newspaper|publication|shareholders? meeting|\bagm\b|\begm\b|postal ballot|investor meet|analyst meet|esop|allotment of equity|regulation (74|39)|spurt in volume|reconciliation of share/i;
+const material=/contract|order|approval|result|capacity|resign|acqui|default|fraud|investigation|penalty|insolvenc|guidance|expansion|cancellation/i;
+
+export function filingURL(value) {
+  try {
+    const url=new URL(value);
+    if(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&
+      ['nsearchives.nseindia.com','archives.nseindia.com','www.nseindia.com'].includes(url.hostname))
+      return url.href;
+  } catch {}
+  return null;
+}
+export function normalizeFilings(list, {now,cutoff,eligible}) {
+  const byId=new Map();
+  for(const a of list){
+    if(!a)continue;
+    const symbol=String(a.symbol||a.SYMBOL||'').toUpperCase().trim();
+    if(!eligible.has(symbol))continue;
+    const date=a.an_dt||a.sort_date||a.exchdisstime||a.broadcastdate;
+    const ms=parseNseDateMs(date);
+    if(!Number.isFinite(ms)||ms<cutoff||ms>now)continue;
+    const subject=[...new Set([a.desc,a.attchmntText,a.sub].filter(Boolean))].join(' — ').replace(/\s+/g,' ').trim().slice(0,400);
+    if(!subject)continue;
+    const url=filingURL(a.attchmntFile||a.attachment||a.url);
+    const filingId=symbol+'|'+(a.seq_id||a.seqId||url||ms+'|'+subject);
+    byId.set(filingId,{symbol,date,subject,filingId,url,ingestedAt:new Date(now).toISOString()});
+  }
+  return [...byId.values()].sort((a,b)=>parseNseDateMs(b.date)-parseNseDateMs(a.date));
+}
+
+// Use the same registry as the price scanner. The price snapshot is optional
+// enrichment. Held symbols must remain visible to the adverse-event screen.
+export function filingQueue({members,held=[],surveillance=[],announcements,date,now=Date.now()}){
+  const prior=previousSession(date);
+  if(!prior)throw Error('Previous NSE session unavailable');
+  const cutoff=istDateTimeToUtcMs(prior,'15:30:00');
+  const holding=new Set(held),blocked=new Set(surveillance);
+  const allowed=new Set(members.filter(m=>m.instrumentKey&&['mid','small'].includes(m.marketCapBucket)).map(m=>m.symbol));
+  const groups=new Map(),seen=new Set();
+  for(const a of announcements){
+    if(!a)continue;
+    const symbol=String(a.symbol||'').toUpperCase(),ms=parseNseDateMs(a.date);
+    const id=a.filingId||[symbol,ms,a.subject].join('|');
+    if(seen.has(id)||!Number.isFinite(ms)||ms<cutoff||ms>now||!a.subject||routine.test(a.subject))continue;
+    if(!holding.has(symbol)&&(!allowed.has(symbol)||blocked.has(symbol)))continue;
+    seen.add(id);
+    const list=groups.get(symbol)||[];
+    list.push({...a,ms,filingId:id,url:filingURL(a.url),priority:Number(material.test(a.subject))});
+    groups.set(symbol,list);
+  }
+  const order=(a,b)=>b.priority-a.priority||b.ms-a.ms;
+  for(const group of groups.values())group.sort(order);
+  return [...groups].sort(([a,x],[b,y])=>Number(holding.has(b))-Number(holding.has(a))||order(x[0],y[0])||a.localeCompare(b));
+}
+
+export function eventMemory(existing,updates,now=Date.now()){
+  const map=new Map();
+  for(const e of [...(existing?.events||[]),...updates]){
+    if(!e.eventId||!Number.isFinite(e.eventPublishedAt)||e.eventPublishedAt>now||now-e.eventPublishedAt>72*3600000)continue;
+    const prev=map.get(e.eventId);
+    map.set(e.eventId,{...e,firstSeenMs:prev?.firstSeenMs??e.eventPublishedAt});
+  }
+  return {version:1,events:[...map.values()]};
+}
+
+// Only unambiguous single INR amounts are comparable. Ranges, dates,
+// percentages, other currencies and missing units remain unknown.
+export function croreAmount(value){
+  if(typeof value!=='string')return null;
+  const m=value.trim().match(/^(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d+)?)\s*(crores?|cr\.?|lakhs?)$/i);
+  if(!m)return null;
+  const n=Number(m[1].replaceAll(',',''));
+  return n>0&&Number.isFinite(n)?n*(/^l/i.test(m[2])?.01:1):null;
+}
+
+export async function classifyFilings(queue,{key,limit=8,classify=classifyCatalyst,now=Date.now}={}){
+  const selected=queue.slice(0,limit),outcomes=[];
+  if(!key)return {events:[],attempted:0,unavailable:selected.length,reason:'classifier unavailable'};
+  // Three bounded batches keep the existing model budget under the cron deadline.
+  for(let i=0;i<selected.length;i+=3){
+    const batch=await Promise.all(selected.slice(i,i+3).map(async([symbol,rows])=>{
+      const articles=rows.slice(0,10).map(r=>({title:'[OFFICIAL NSE FILING] '+r.subject,
+        excerpt:r.excerpt||'',url:r.url,publishedAt:r.ms,source:'nse-filing'}));
+      try{
+        const response=await classify(symbol,articles,key);
+        if(!response)return {failed:true};
+        const scored=scoreCatalyst(response,articles,now());
+        if(!scored.negative&&!scored.hasCatalyst)return {};
+        const sources=scored.evidence.map(e=>rows[e.articleId-1]);
+        if(!sources.length||sources.some(r=>!filingURL(r?.url)))return {missingLink:true};
+        const eventId=[...new Set(sources.map(r=>r.filingId))].sort().join(';');
+        const sourceText=sources.map(s=>[s.subject,s.excerpt].filter(Boolean).join(' '));
+        const extract=k=>typeof response[k]==='string'&&response[k].trim()&&sourceText.some(text=>text.includes(response[k]))?response[k].slice(0,160):null;
+        const terms={amount:extract('order_value'),guidance:extract('guidance'),effectiveDate:extract('effective_date'),
+          evidenceQuote:extract('supporting_quote'),uncertainty:String(response.uncertainty||'').slice(0,160)};
+        if(!terms.evidenceQuote||(!scored.negative&&String(response.direction).toLowerCase()!=='bullish'))
+          return {unsupported:true};
+        if(scored.type==='earnings beat'&&!/consensus|estimat|expectation|forecast/i.test(terms.evidenceQuote))
+          return {unsupported:true};
+        terms.annualSales=extract('annual_sales');
+        const order=croreAmount(terms.amount),sales=croreAmount(terms.annualSales);
+        terms.orderPctOfSales=order&&sales&&sourceText.some(s=>s.includes(terms.amount)&&s.includes(terms.annualSales))
+          ?Math.round(order/sales*10000)/100:null;
+        return {event:{...scored,symbol,eventId,terms,summary:String(scored.summary||'').slice(0,500),
+          classifiedAt:new Date(now()).toISOString(),ingestedAt:sources[0].ingestedAt??null}};
+      }catch{return {failed:true};}
+    }));
+    outcomes.push(...batch);
+  }
+  return {events:outcomes.flatMap(o=>o.event?[o.event]:[]),attempted:selected.length,
+    unreviewed:queue.slice(limit).map(([symbol])=>symbol),
+    unsupported:outcomes.filter(o=>o.unsupported).length,abstained:outcomes.filter(o=>!Object.keys(o).length).length,
+    unavailable:outcomes.filter(o=>o.failed).length,missingLink:outcomes.filter(o=>o.missingLink).length};
+}
