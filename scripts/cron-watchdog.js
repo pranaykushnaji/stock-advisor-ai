@@ -84,7 +84,7 @@ export async function runWatchdog({at=new Date(),env=process.env,fetchImpl=fetch
       positions:s?.positions,trades:s?.trades,orders:s?.ordersExecuted}));
     log(JSON.stringify({research:research.status,status:research.data?.status,writes:research.data?.writes,
       candidates:c?.filingCandidates,linked:c?.linkedCandidates,excerpts:c?.excerpts,attempted:c?.attempted,
-      failed:c?.unavailable,failures:c?.failures,abstained:c?.abstained,unsupported:c?.unsupported,missingLink:c?.missingLink,
+      failed:c?.unavailable,retries:c?.retries,failures:c?.failures,abstained:c?.abstained,unsupported:c?.unsupported,missingLink:c?.missingLink,
       positive:c?.verifiedPositive,adverse:c?.adverse,events:research.data?.events,usable:research.data?.usable}));
     const scanOk=market.ok&&s?.status==='ready'&&s.mode==='experimental-paper-only'&&s.ordersExecuted===0&&
       s.dailyInvestment===null&&s.quotesRequested>0&&s.quotesReceived===s.quotesRequested&&

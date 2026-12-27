@@ -68,3 +68,25 @@ test('classifier diagnostic records only provider status and detects truncated J
     }
   }finally{global.fetch=saved;}
 });
+
+test('classifier respects retry-after, spaces batches, and limits retries to the worker deadline',async()=>{
+  const {classifyFilings}=await import('../api/_filing-research.js');
+  let ms=0;
+  const calls=[];
+  const queue=Array.from({length:8},(_,i)=>['S'+i,[{ms:0,subject:'Contract update'}]]);
+  const options={key:'fixture',now:()=>ms,wait:async delay=>{ms+=delay;},spacingMs:9000,
+    classify:async(symbol,articles,key,metrics)=>{
+      calls.push([symbol,ms]);
+      if(ms===18000){
+        metrics.failure='http_429';metrics.retryAfterMs=2000;return null;
+      }
+      return {};
+    }};
+  const summary=await classifyFilings(queue,options);
+  assert.equal(summary.retries,2);assert.equal(summary.unavailable,0);
+  assert.equal(calls.length,10);assert.deepEqual(calls.map(x=>x[1]),[0,0,0,9000,9000,9000,18000,18000,20250,20250]);
+  const late=await classifyFilings(queue,{...options,classify:async(s,a,k,d)=>{
+    d.failure='http_429';d.retryAfterMs=70000;return null;
+  }});
+  assert.equal(late.retries,0);assert.equal(late.attempted,3);assert.equal(late.unavailable,8);
+});

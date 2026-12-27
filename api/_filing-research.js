@@ -125,51 +125,77 @@ function supportingEvidence(response,scored,articles){
   return null;
 }
 
-export async function classifyFilings(queue,{key,limit=8,classify=classifyCatalyst,now=Date.now}={}){
+export async function classifyFilings(queue,{key,limit=8,classify=classifyCatalyst,now=Date.now,
+  wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),spacingMs=classify===classifyCatalyst?9000:0}={}){
   const selected=queue.slice(0,limit),outcomes=[];
   if(!key)return {events:[],attempted:0,unavailable:selected.length,reason:'classifier unavailable'};
-  // Three bounded batches keep the existing model budget under the cron deadline.
+  // Spread the eight calls across three batches to allow token replenishment.
+  // Reserve time for provider reads and persistence inside the 55s worker limit.
+  const started=now();
+  let retries=0,pauseUntil=0;
+  async function run([symbol,rows]){
+    const articles=rows.slice(0,10).map((r,index)=>({passages:filingPassages(r,index+1),title:'[OFFICIAL NSE FILING] '+r.subject,
+      excerpt:r.excerpt||'',url:r.url,publishedAt:r.ms,source:'nse-filing'}));
+    try{
+      const diagnostics={};
+      const response=await classify(symbol,articles,key,diagnostics);
+      if(!response&&diagnostics.failure==='http_429'){
+        const delay=(diagnostics.retryAfterMs||4000)+250;
+        pauseUntil=Math.max(pauseUntil,now()+delay);
+        return {failed:true,reason:'http_429'};
+      }
+      if(!response)return {failed:true,reason:diagnostics.failure||'no_response'};
+      const scored=scoreCatalyst(response,articles,now());
+      if(!scored.negative&&!scored.hasCatalyst)return {};
+      const sources=scored.evidence.map(e=>rows[e.articleId-1]);
+      if(!sources.length||sources.some(r=>!filingURL(r?.url)))return {missingLink:true};
+      const eventId=[...new Set(sources.map(r=>r.filingId))].sort().join(';');
+      const sourceText=sources.map(s=>[s.subject,s.excerpt].filter(Boolean).join(' '));
+      const extract=k=>typeof response[k]==='string'&&response[k].trim()&&sourceText.some(text=>text.includes(response[k]))?response[k].slice(0,160):null;
+      const proof=supportingEvidence(response,scored,articles);
+      if(!proof)return {unsupported:true};
+      const terms={...proof,amount:extract('order_value'),guidance:extract('guidance'),effectiveDate:extract('effective_date'),
+        uncertainty:String(response.uncertainty||'').slice(0,160)};
+      if(!scored.negative&&String(response.direction).toLowerCase().trim()!=='bullish')
+        return {unsupported:true};
+      if(['government order','large contract','contract win'].includes(scored.type)&&
+        (!/award|contract|purchase order|work order|government order|bagging|supply order/i.test(terms.evidenceQuote)||
+         /tax demand|penalty|adjudication|show cause|cancellation/i.test(terms.evidenceQuote)))
+        return {unsupported:true};
+      if(scored.type==='sebi action'&&(!/SEBI/i.test(terms.evidenceQuote)||
+        !/penalty|sanction|fine|barred|prohibit|show cause|enforcement|investigation/i.test(terms.evidenceQuote)))
+        return {unsupported:true};
+      if(scored.type==='earnings beat'&&!/consensus|estimat|expectation|forecast/i.test(terms.evidenceQuote))
+        return {unsupported:true};
+      terms.annualSales=extract('annual_sales');
+      const order=croreAmount(terms.amount),sales=croreAmount(terms.annualSales);
+      terms.orderPctOfSales=order&&sales&&sourceText.some(s=>s.includes(terms.amount)&&s.includes(terms.annualSales))
+        ?Math.round(order/sales*10000)/100:null;
+      return {event:{...scored,symbol,eventId,terms,summary:String(scored.summary||'').slice(0,500),
+        classifiedAt:new Date(now()).toISOString(),ingestedAt:sources[0].ingestedAt??null}};
+    }catch{return {failed:true};}
+  }
   for(let i=0;i<selected.length;i+=3){
-    const batch=await Promise.all(selected.slice(i,i+3).map(async([symbol,rows])=>{
-      const articles=rows.slice(0,10).map((r,index)=>({passages:filingPassages(r,index+1),title:'[OFFICIAL NSE FILING] '+r.subject,
-        excerpt:r.excerpt||'',url:r.url,publishedAt:r.ms,source:'nse-filing'}));
-      try{
-        const diagnostics={};
-        const response=await classify(symbol,articles,key,diagnostics);
-        if(!response)return {failed:true,reason:diagnostics.failure||'no_response'};
-        const scored=scoreCatalyst(response,articles,now());
-        if(!scored.negative&&!scored.hasCatalyst)return {};
-        const sources=scored.evidence.map(e=>rows[e.articleId-1]);
-        if(!sources.length||sources.some(r=>!filingURL(r?.url)))return {missingLink:true};
-        const eventId=[...new Set(sources.map(r=>r.filingId))].sort().join(';');
-        const sourceText=sources.map(s=>[s.subject,s.excerpt].filter(Boolean).join(' '));
-        const extract=k=>typeof response[k]==='string'&&response[k].trim()&&sourceText.some(text=>text.includes(response[k]))?response[k].slice(0,160):null;
-        const proof=supportingEvidence(response,scored,articles);
-        if(!proof)return {unsupported:true};
-        const terms={...proof,amount:extract('order_value'),guidance:extract('guidance'),effectiveDate:extract('effective_date'),
-          uncertainty:String(response.uncertainty||'').slice(0,160)};
-        if(!scored.negative&&String(response.direction).toLowerCase().trim()!=='bullish')
-          return {unsupported:true};
-        if(['government order','large contract','contract win'].includes(scored.type)&&
-          (!/award|contract|purchase order|work order|government order|bagging|supply order/i.test(terms.evidenceQuote)||
-           /tax demand|penalty|adjudication|show cause|cancellation/i.test(terms.evidenceQuote)))
-          return {unsupported:true};
-        if(scored.type==='sebi action'&&(!/SEBI/i.test(terms.evidenceQuote)||
-          !/penalty|sanction|fine|barred|prohibit|show cause|enforcement|investigation/i.test(terms.evidenceQuote)))
-          return {unsupported:true};
-        if(scored.type==='earnings beat'&&!/consensus|estimat|expectation|forecast/i.test(terms.evidenceQuote))
-          return {unsupported:true};
-        terms.annualSales=extract('annual_sales');
-        const order=croreAmount(terms.amount),sales=croreAmount(terms.annualSales);
-        terms.orderPctOfSales=order&&sales&&sourceText.some(s=>s.includes(terms.amount)&&s.includes(terms.annualSales))
-          ?Math.round(order/sales*10000)/100:null;
-        return {event:{...scored,symbol,eventId,terms,summary:String(scored.summary||'').slice(0,500),
-          classifiedAt:new Date(now()).toISOString(),ingestedAt:sources[0].ingestedAt??null}};
-      }catch{return {failed:true};}
-    }));
+    const delay=Math.max(started+Math.floor(i/3)*spacingMs,pauseUntil)-now();
+    if(delay>0&&now()+delay-started<=26000)await wait(delay);
+    if(now()<pauseUntil||now()-started>26000){
+      outcomes.push(...selected.slice(i).map(()=>({failed:true,reason:'deadline',skipped:true})));
+      break;
+    }
+    const batch=await Promise.all(selected.slice(i,i+3).map(run));
     outcomes.push(...batch);
   }
-  return {events:outcomes.flatMap(o=>o.event?[o.event]:[]),attempted:selected.length,
+  // Retry only rate-limited companies, once each, with a hard ten-call cap.
+  for(let i=0;i<outcomes.length&&retries<2;i++){
+    if(outcomes[i].reason!=='http_429')continue;
+    const next=Math.max(pauseUntil,now());
+    if(next-started>26000)break;
+    if(next>now())await wait(next-now());
+    if(now()<pauseUntil||now()-started>26000)break;
+    retries++;
+    outcomes[i]=await run(selected[i]);
+  }
+  return {events:outcomes.flatMap(o=>o.event?[o.event]:[]),attempted:outcomes.filter(o=>!o.skipped).length,retries,
     failures:outcomes.filter(o=>o.failed).map(o=>o.reason||'provider_failure'),
     unreviewed:queue.slice(limit).map(([symbol])=>symbol),
     unsupported:outcomes.filter(o=>o.unsupported).length,abstained:outcomes.filter(o=>!Object.keys(o).length).length,
