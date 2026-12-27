@@ -194,3 +194,11 @@ test('attachment aliases and NSE relative paths preserve links without accepting
   assert.equal(link({attachmentURL:'//outside.example/corporate/sample.pdf'}),null);
   assert.equal(link({attachmentURL:'/corporate/../test.pdf'}),null);
 });
+test('official NSE .in archive URLs survive normalization while lookalike hosts are rejected',()=>{
+  const archive='https://nsearchives.nseindia.in/corporate/sample.pdf';
+  const [row]=normalizeFilings([{...announcement,attchmntFile:archive}],{now,cutoff,eligible});
+  assert.equal(row.url,archive);
+  assert.equal(filingURL(archive.replace('.in/','.in.example/')),null);
+  assert.equal(filingURL(archive.replace('https:','http:')),null);
+  assert.equal(filingURL(archive.replace('.in/','.in:8080/')),null);
+});

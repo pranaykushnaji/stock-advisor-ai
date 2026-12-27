@@ -9,7 +9,7 @@ export function filingURL(value) {
   try {
     const url=new URL(value);
     if(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&
-      ['nsearchives.nseindia.com','archives.nseindia.com','www.nseindia.com'].includes(url.hostname))
+      ['nsearchives.nseindia.in','nsearchives.nseindia.com','archives.nseindia.com','www.nseindia.com'].includes(url.hostname))
       return url.href;
   } catch {}
   return null;
