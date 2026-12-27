@@ -186,3 +186,11 @@ test('paper analytics reads the active ledger, avoids legacy tuning and reports 
     successful=false;await analytics(req,res);assert.equal(res.code,502);assert.equal(writes,4);
   }finally{globalThis.fetch=saved;process.env=env;}
 });
+test('attachment aliases and NSE relative paths preserve links without accepting external destinations',()=>{
+  const link=extra=>normalizeFilings([{...announcement,attchmntFile:null,...extra}],{now,cutoff,eligible})[0].url;
+  assert.equal(link({attachmentURL:url}),url);
+  assert.equal(link({attchmnt:'/corporate/sample.pdf'}),url);
+  assert.equal(link({attchmntFile:'junk',fileUrl:url}),url);
+  assert.equal(link({attachmentURL:'//outside.example/corporate/sample.pdf'}),null);
+  assert.equal(link({attachmentURL:'/corporate/../test.pdf'}),null);
+});

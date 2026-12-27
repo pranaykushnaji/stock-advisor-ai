@@ -38,6 +38,14 @@ jobs:
       - name: Install NSE library
         run: npm install stock-nse-india --no-save
 
+      - name: Check filing text extractor
+        run: |
+          if ! command -v pdftotext; then
+            sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
+        continue-on-error: true
+
       - name: Fetch NSE snapshot
         run: node scripts/fetch-nse-snapshot.js
 

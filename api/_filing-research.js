@@ -14,6 +14,21 @@ export function filingURL(value) {
   } catch {}
   return null;
 }
+// NSE has used different attachment field names across feeds. Accept
+// public exchange URLs only. Never interpret arbitrary text as a download.
+export function attachmentLink(a){
+  const fields=Object.entries(a).filter(([k,v])=>typeof v==='string'&&
+    /att.*(?:file|url|link|path)|^att(?:ach|ch)m(?:en|n)t$|^(?:url|file|fileUrl|attachment|pdfUrl|link)$/i.test(k));
+  for(const [,value] of fields){
+    const raw=value.trim();
+    const direct=filingURL(raw);
+    if(direct)return direct;
+    if(/^\/?corporate\/[A-Za-z0-9_.%()+ -]+\.pdf$/i.test(raw))
+      return filingURL('https://nsearchives.nseindia.com/'+raw.replace(/^\//,''));
+  }
+  return null;
+}
+
 export function normalizeFilings(list, {now,cutoff,eligible}) {
   const byId=new Map();
   for(const a of list){
@@ -25,7 +40,7 @@ export function normalizeFilings(list, {now,cutoff,eligible}) {
     if(!Number.isFinite(ms)||ms<cutoff||ms>now)continue;
     const subject=[...new Set([a.desc,a.attchmntText,a.sub].filter(Boolean))].join(' — ').replace(/\s+/g,' ').trim().slice(0,400);
     if(!subject)continue;
-    const url=filingURL(a.attchmntFile||a.attachment||a.url);
+    const url=attachmentLink(a);
     const filingId=symbol+'|'+(a.seq_id||a.seqId||url||ms+'|'+subject);
     byId.set(filingId,{symbol,date,subject,filingId,url,ingestedAt:new Date(now).toISOString()});
   }

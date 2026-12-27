@@ -192,6 +192,17 @@ function toNum(v) {
     const rows=normalizeFilings(list,{now,cutoff,eligible});
     snapshot.diag.announcementRowsReceived=list.length;
     snapshot.diag.announcementCount=rows.length;
+    snapshot.diag.announcementLinks=rows.filter(r=>r.url).length;
+    // Only publish field types and hosts for feed diagnostics, never raw payloads.
+    const shape=new Map();
+    for(const item of list.slice(0,30))for(const [k,v] of Object.entries(item||{})){
+      if(!/file|link|url|pdf|att|path/i.test(k)&&!/^https?:/i.test(String(v)))continue;
+      const type=v==null?'null':typeof v!=='string'?typeof v:
+        URL.canParse(v)?new URL(v).hostname:/\.pdf$/i.test(v)?'pdf filename or path':'text';
+      shape.set(k+' '+type,true);
+    }
+    console.log('Announcement fields',JSON.stringify(Object.keys(list[0]||{})),JSON.stringify([...shape.keys()]));
+
     snapshot.data.announcements=rows;
     const ist=new Date(now+19800000);
     if(prior&&ist.getUTCHours()<9){
