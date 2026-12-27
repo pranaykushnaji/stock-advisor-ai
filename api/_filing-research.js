@@ -101,8 +101,9 @@ export async function classifyFilings(queue,{key,limit=8,classify=classifyCataly
       const articles=rows.slice(0,10).map(r=>({title:'[OFFICIAL NSE FILING] '+r.subject,
         excerpt:r.excerpt||'',url:r.url,publishedAt:r.ms,source:'nse-filing'}));
       try{
-        const response=await classify(symbol,articles,key);
-        if(!response)return {failed:true};
+        const diagnostics={};
+        const response=await classify(symbol,articles,key,diagnostics);
+        if(!response)return {failed:true,reason:diagnostics.failure||'no_response'};
         const scored=scoreCatalyst(response,articles,now());
         if(!scored.negative&&!scored.hasCatalyst)return {};
         const sources=scored.evidence.map(e=>rows[e.articleId-1]);
@@ -127,6 +128,7 @@ export async function classifyFilings(queue,{key,limit=8,classify=classifyCataly
     outcomes.push(...batch);
   }
   return {events:outcomes.flatMap(o=>o.event?[o.event]:[]),attempted:selected.length,
+    failures:outcomes.filter(o=>o.failed).map(o=>o.reason||'provider_failure'),
     unreviewed:queue.slice(limit).map(([symbol])=>symbol),
     unsupported:outcomes.filter(o=>o.unsupported).length,abstained:outcomes.filter(o=>!Object.keys(o).length).length,
     unavailable:outcomes.filter(o=>o.failed).length,missingLink:outcomes.filter(o=>o.missingLink).length};

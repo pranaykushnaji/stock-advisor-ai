@@ -58,7 +58,8 @@ function todayIST() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOStrin
 // Parse NSE's "10-Jul-2026 15:25:44" (IST wall clock) into a comparable ms value. Both sides of
 // every comparison here use this same parse, so the absolute timezone doesn't matter.
 export default async function handler(req, res) {
-  if (!requireCronAuth(req, res)) return;
+  const diagnostic=req.method==='POST'&&req.body?.mode==='health'&&process.env.PAPER_SIMULATION_ENABLED==='true';
+  if (!requireCronAuth(req, res,{paperWatchdog:diagnostic})) return;
 
   // Trading-day guard only — this deliberately runs pre-open, so no hours check.
   const mkt = marketStatus();
@@ -70,7 +71,7 @@ export default async function handler(req, res) {
 
   if(process.env.PAPER_SIMULATION_ENABLED==='true'){
     try{
-      const report=await morningResearch({save:build=>ghPutWithRetry('data/premarket-watchlist.json',
+      const report=await morningResearch({diagnostic,save:build=>ghPutWithRetry('data/premarket-watchlist.json',
         build,ghToken,'Premarket watchlist ('+todayIST()+'): paper filing research')});
       return res.status(200).json(report);
     }catch{

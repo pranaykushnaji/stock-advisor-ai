@@ -61,14 +61,40 @@ export function watchdogPlan(records,at) {
 export async function runWatchdog({at=new Date(),env=process.env,fetchImpl=fetch,log=console.log}={}) {
   const call=(url,options={})=>fetchImpl(url,{...options,redirect:'error',signal:AbortSignal.timeout(options.method==='POST'?65000:15000)});
   const hit=async(path,body)=>{
-    if(!env.CRON_SECRET)return {ok:false,result:'missing cron secret'};
+    const secret=path==='/api/refresh-prices'?env.CRON_SECRET:env.PAPER_WATCHDOG_SECRET||env.CRON_SECRET;
+    if(!secret)return {ok:false,result:'missing cron secret'};
     try{
-      const r=await call(VERCEL+path,{method:'POST',headers:{Authorization:`Bearer ${env.CRON_SECRET}`,'Content-Type':'application/json'},
+      const r=await call(VERCEL+path,{method:'POST',headers:{Authorization:`Bearer ${secret}`,'Content-Type':'application/json'},
         ...(body?{body:JSON.stringify(body)}:{})});
       let data;try{data=await r.json();}catch{}
       return {ok:r.ok,status:r.status,data};
     }catch{return {ok:false,result:'network or timeout'};}
   };
+  if(env.CHECK_PIPELINE==='true'){
+    const [market,research]=await Promise.all([
+      hit('/api/paper-simulation?action=scan',{mode:'health',testCoverage:true,testPipeline:true,testCandles:true}),
+      hit('/api/premarket',{mode:'health'})
+    ]);
+    const s=market.data,c=research.data?.coverage;
+    // Emit counts and public health status only. No request headers or raw provider responses.
+    log(JSON.stringify({market:market.status,status:s?.status,upstream:s?.upstreamStatus,
+      version:s?.executionRuleVersion,mode:s?.mode,marketOpen:s?.marketOpen,
+      requested:s?.quotesRequested,received:s?.quotesReceived,candles:s?.candleAccess,
+      current:s?.pipeline?.safetyReady,timestamped:s?.pipeline?.timestamped,eligible:s?.pipeline?.eligible,
+      positions:s?.positions,trades:s?.trades,orders:s?.ordersExecuted}));
+    log(JSON.stringify({research:research.status,status:research.data?.status,writes:research.data?.writes,
+      candidates:c?.filingCandidates,linked:c?.linkedCandidates,excerpts:c?.excerpts,attempted:c?.attempted,
+      failed:c?.unavailable,failures:c?.failures,abstained:c?.abstained,unsupported:c?.unsupported,missingLink:c?.missingLink,
+      positive:c?.verifiedPositive,adverse:c?.adverse}));
+    const scanOk=market.ok&&s?.status==='ready'&&s.mode==='experimental-paper-only'&&s.ordersExecuted===0&&
+      s.dailyInvestment===null&&s.quotesRequested>0&&s.quotesReceived===s.quotesRequested&&
+      s.pipeline?.safetyReady&&s.pipeline.timestamped>0&&s.candleAccess?.historicalDaily>0;
+    const aiOk=research.ok&&research.data?.status==='checked'&&research.data.paperTrading===true&&
+      research.data.ordersExecuted===0&&research.data.writes===0&&c?.linkedCandidates>0&&
+      c.attempted>0&&c.unavailable===0;
+    if(!scanOk||!aiOk)log('::error::Paper pipeline check incomplete. Check quote and filing summaries.');
+    return scanOk&&aiOk?0:1;
+  }
   if(env.HEALTH_ONLY==='true'){
     const r=await hit('/api/paper-simulation?action=risk',{mode:'health'});
     const d=r.data;

@@ -71,7 +71,7 @@ export function createSimulationHandler({env=process.env,now=()=>new Date(),read
   daily=fetchDailyCandles,members=[],registryFetchedAt=null,safety=(at,held)=>loadSafety(env,at,[...members,...held.map(p=>({...p,marketCapBucket:'mid'}))]),config=SIM_CONFIG}={}){
   return async(req,res)=>{
     res.setHeader?.('Cache-Control','no-store');
-    if(!requireCronAuth(req,res))return;
+    if(!requireCronAuth(req,res,{paperWatchdog:true}))return;
     if(req.method!=='POST')return res.status(405).json({error:'POST required'});
     if(env.PAPER_SIMULATION_ENABLED!=='true')return res.status(200).json({status:'disabled',paperTrading:true});
     if(!env.UPSTOX_ACCESS_TOKEN||!env.GITHUB_TOKEN)return res.status(503).json({status:'not_configured'});
@@ -88,14 +88,27 @@ export function createSimulationHandler({env=process.env,now=()=>new Date(),read
         const sample=members.filter(m=>m.instrumentKey).slice(0,1);
         const q={};
         const checkedMembers=body.testCoverage===true?members.filter(m=>['mid','small'].includes(m.marketCapBucket)&&m.instrumentKey):sample;
-        for(const batch of quoteBatches(checkedMembers))Object.assign(q,await quotes(batch));
+        try{
+          for(const batch of quoteBatches(checkedMembers))Object.assign(q,await quotes(batch));
+        }catch(e){
+          const upstreamStatus=/market data HTTP (\d{3})/.exec(e?.message)?.[1]??null;
+          return res.status(502).json({status:'quotes_unavailable',upstreamStatus,ordersExecuted:0});
+        }
         let candleAccess=null;
         if(body.testCandles===true){
           const date=nowIST(at).ymd,from=new Date(at.getTime()-100*86400000).toISOString().slice(0,10);
           const [h,i]=await Promise.all([daily(sample[0].instrumentKey,from,date),intraday(sample[0].instrumentKey)]);
           candleAccess={historicalDaily:h.length,intradayMinutes:i.length};
         }
-        return res.status(200).json({status:'ready',mode:'experimental-paper-only',dailyInvestment:config.dailyInvestment,
+        let pipeline;
+        if(body.testPipeline===true){
+          const context=await safety(at,initial.data.positions);
+          const discovery=rankSimulationUniverse(checkedMembers,q,{...context,at:now(),weights:config.discoveryWeights});
+          pipeline={feedStatus:context.feedStatus,safetyReady:context.safetyReady,
+            eligible:discovery.ranked.length,rejected:discovery.rejected.length,
+            timestamped:checkedMembers.filter(m=>q[m.instrumentKey]?.lastTradeAt).length};
+        }
+        return res.status(200).json({status:'ready',mode:'experimental-paper-only',pipeline,dailyInvestment:config.dailyInvestment,
           fundingMode:config.fundingMode,sharesPerEntry:config.sharesPerEntry,maxBuysPerDay:config.maxBuysPerDay,
           maxOpenPositions:config.maxOpenPositions,sectorLimit:config.sectorLimit,
           entryMode:config.entryMode??'baseline',executionRuleVersion:config.executionRuleVersion,entryQualityVersion:config.entryQualityVersion??null,
@@ -246,7 +259,7 @@ export function createLiveSimulationHandler({registryLoader=loadLiveRegistry,env
   return async(req,res)=>{
     // Authenticate before any upstream reads. Risk-only protection never depends
     // on registry availability or waits for its network request.
-    if(!requireCronAuth(req,res))return;
+    if(!requireCronAuth(req,res,{paperWatchdog:true}))return;
     if(req.method!=='POST')return res.status(405).json({error:'POST required'});
     let body=req.body;try{if(typeof body==='string')body=JSON.parse(body);}catch{}
     let live={members:[],fetchedAt:null};

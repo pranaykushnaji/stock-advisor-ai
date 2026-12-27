@@ -12,6 +12,11 @@ on:
         type: boolean
         default: true
 
+      check_pipeline:
+        description: 'Also exercise live paper discovery and AI filing research without saving results'
+        type: boolean
+        default: false
+
 permissions:
   contents: read
   actions: write # permits the existing NSE snapshot dispatch fallback
@@ -32,6 +37,8 @@ jobs:
       - name: Check paper scans and recover only inside the live window
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          PAPER_WATCHDOG_SECRET: ${{ secrets.PAPER_WATCHDOG_SECRET }}
+          CHECK_PIPELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.check_pipeline }}
           GH_TOKEN: ${{ github.token }}
           HEALTH_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.health_only }}
         run: node scripts/cron-watchdog.js

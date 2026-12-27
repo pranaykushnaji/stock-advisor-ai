@@ -143,7 +143,7 @@ async function fetchLive(ticker) {
 }
 
 export default async function handler(req, res) {
-  if (!requireCronAuth(req, res)) return;
+  if (!requireCronAuth(req, res, {paperWatchdog:req.query?.monitorMode==='simulation'})) return;
 
   if (req.query?.monitorMode === 'simulation') {
     const {default: simulation}=await import('./_paper-simulation-handler.js');

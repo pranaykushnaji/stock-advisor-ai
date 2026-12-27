@@ -226,7 +226,7 @@ function reasonBreakdown(rejected) {
 }
 
 export default async function handler(req, res) {
-  if (!requireCronAuth(req, res)) return;
+  if (!requireCronAuth(req, res, {paperWatchdog:true})) return;
   const ghToken = process.env.GITHUB_TOKEN;
   if (!ghToken) return res.status(500).json({ error: 'GITHUB_TOKEN not configured' });
   if(process.env.PAPER_SIMULATION_ENABLED==='true'){

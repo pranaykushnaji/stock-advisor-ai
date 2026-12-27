@@ -4,7 +4,7 @@ import {loadLiveRegistry} from './_live-registry.js';
 import {readSimulationJson} from './_paper-simulation-handler.js';
 
 export async function morningResearch({env=process.env,now=()=>new Date(),registry=loadLiveRegistry,
-  read=path=>readSimulationJson(path,env).then(r=>r.data),classify,save}){
+  read=path=>readSimulationJson(path,env).then(r=>r.data),classify,save,diagnostic=false}){
   const [universe,snap,account]=await Promise.all([registry(),read('data/nse-snapshot.json'),read('data/paper-simulation.json')]);
   const at=now(),date=nowIST(at).ymd,age=at.getTime()-Date.parse(snap.fetchedAt);
   if(!Number.isFinite(age)||age<0||age>4*3600000||snap.diag?.announcements!==true||
@@ -18,11 +18,17 @@ export async function morningResearch({env=process.env,now=()=>new Date(),regist
     ticker:catalyst.symbol,source:'overnight-filing',catalyst}));
   const coverage={registryAt:universe.fetchedAt,snapshotAt:snap.fetchedAt,
     eligible:members.filter(m=>m.instrumentKey&&['mid','small'].includes(m.marketCapBucket)).length,
-    filingCandidates:queue.length,verifiedPositive:watch.length,adverse:events.filter(e=>e.negative).length,
+    filingCandidates:queue.length,linkedCandidates:queue.filter(([,items])=>items.some(i=>i.url)).length,
+    verifiedPositive:watch.length,adverse:events.filter(e=>e.negative).length,
     excerpts:snap.diag.excerpts??0,...metrics};
   const builtAt=now().toISOString();
-  const written=await save(previous=>({date,builtAt,watch,coverage,
-    ...eventMemory(previous,events,Date.parse(builtAt))}));
+  const build=previous=>({date,builtAt,watch,coverage,...eventMemory(previous,events,Date.parse(builtAt))});
+  if(diagnostic){
+    const study=build(null);
+    return {status:'checked',paperTrading:true,ordersExecuted:0,writes:0,
+      events:study.events.length,coverage:study.coverage};
+  }
+  const written=await save(build);
   if(!written)throw Error('Unable to save morning research');
   return {status:'ok',date,coverage,watchlist:watch.map(w=>w.ticker),paperTrading:true,ordersExecuted:0};
 }
